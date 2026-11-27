@@ -9,3 +9,6 @@
 /* Feedback visual saat pion bergerak dan ketika efek ular/tangga terjadi */
 .cell.step-highlight{outline:3px solid #facc15;outline-offset:-3px;z-index:2;filter:brightness(1.25);}
 .cell.adult-event{border:2px solid #c084fc;box-shadow:inset 0 0 0 1px rgba(192,132,252,.35);}
+
+/* Tic Tac Toe result popups */
+.result-pop{text-align:center;padding:4px 0}.result-pop h2{margin:8px 0;color:#fff}.result-emoji{font-size:3.4rem;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}.winner-pop .result-emoji{filter:drop-shadow(0 0 14px #fbbf24)}.loser-pop .result-emoji{filter:drop-shadow(0 0 14px #c084fc)}.result-pop .row{justify-content:center}.result-pop button{margin:4px 2px}
