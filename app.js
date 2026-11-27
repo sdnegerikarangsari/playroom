@@ -11,7 +11,7 @@ function show(id){$("home").classList.toggle("hidden",id!=="home");$("room").cla
 function modal(title,html){$("modtitle").textContent=title;$("modbody").innerHTML=html;$("modal").classList.remove("hidden")}
 function closeModal(){$("modal").classList.add("hidden")}
 $("modalclose").onclick=closeModal;
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]))}
 function getNick(){return $("nickname").value.trim()||"Player"}
 function renderCharacters(){
  const box=$("characterPicker");box.innerHTML=`<div class="character-tools"><input id="charSearch" placeholder="Cari emoji / karakter…"><button id="randomChar" class="secondary" type="button">🎲 Acak</button></div><div id="charGrid" class="character-grid"></div>`;
@@ -51,61 +51,87 @@ function draw(deckKey,pool,playerId=me?.id){
  }
  let idx=state[deckKey].pop();
  history[deckKey].push(idx);
- // Catat siapa mendapat kartu, agar audit/penyesuaian per-player bisa dilakukan.
  state.lastDraw={deck:deckKey,playerId:playerId||null,index:idx};
  return pool[idx];
 }
+
 // Peta papan 10x10 klasik. Angka di kiri adalah kotak awal; nilai adalah kotak tujuan.
 const QUIZ_SQUARES=[8,17,29,43,57,68,82,94];
-// Sebaran kotak tantangan dibuat lebih merata di sepanjang papan.
 const ADULT_SQUARES=[5,14,23,27,36,42,52,59,73,79,84,89,92,96];
 const LADDERS={3:22,11:26,20:38,34:55,47:66,63:81,71:91};
 const SNAKES={16:6,31:14,49:28,62:19,87:24,95:56,99:78};
 function boardNumbers(){let out=[];for(let row=9;row>=0;row--){let base=row*10+1,nums=Array.from({length:10},(_,i)=>base+i);if(row%2===1)nums.reverse();out.push(...nums);}return out;}
-function renderSnake(){let cells=[];for(let n of boardNumbers()){let cls="cell",tag="";if(QUIZ_SQUARES.includes(n)){cls+=" event";tag="🧠"}if(LADDERS[n]){cls+=" ladder";tag="🪜"}if(SNAKES[n]){cls+=" snake";tag="🐍"}if(ADULT_SQUARES.includes(n)&&adult){cls+=" adult-event";tag=state.challengeMode==="pairs"?"💞":"🔥"}let occupants=players.filter(p=>(state.positions?.[p.id]||0)===n).map(p=>p.character||"🎮").join("");cells.push(`<div class="cell ${cls}" id="cell-${n}"><span class="number">${n}</span><span class="board-label">${tag}</span><span class="pips">${occupants}</span></div>`)}let active=activePlayer();$("game").innerHTML=`<h3>🐍 Ular Tangga</h3><p>Giliran: <b>${escapeHtml(active?.nick||"")}</b> ${active?.character||""}</p><div class="board">${cells.join("")}</div><div class="dicewrap"><div id="diceface" class="dice">🎲</div><button id="dice" ${active?.id!==me.id||busy?"disabled":""}>Lempar dadu</button><span id="moveNote" class="move-note"></span></div><p>${players.map(p=>`${p.character||"🎮"} ${escapeHtml(p.nick)}: ${state.positions?.[p.id]||0}`).join(" • ")}</p><p class="muted">🧠 Quiz • 🪜 Tangga • 🐍 Ular ${adult?(state.challengeMode==="pairs"?"• 💞 Tantangan pasangan 21+":"• 🔥 Tantangan 21+"):""}</p>`;const dice=$("dice");if(dice)dice.onclick=roll;}
+
+function calculateSnakeMove(fromPos, steps, maxTile=100){
+ const needed=maxTile-fromPos; // Contoh: dari 97 -> butuh 3 langkah ke 100
+ const path=[fromPos];
+ if(steps<=needed){
+  const dest=fromPos+steps;
+  for(let s=fromPos+1;s<=dest;s++)path.push(s);
+  return {dest,path,bounced:false,won:dest===maxTile};
+ }
+ // Melangkah hingga 100 lalu memantul mundur sisa langkahnya (misal 97 + dadu 5 -> ke 100, mundur 2 ke 98)
+ for(let s=fromPos+1;s<=maxTile;s++)path.push(s);
+ const backSteps=steps-needed;
+ const bouncedDest=Math.max(0,maxTile-backSteps);
+ for(let s=maxTile-1;s>=bouncedDest;s--)path.push(s);
+ return {dest:bouncedDest,path,bounced:true,won:false};
+}
+
+function renderSnake(){let cells=[];for(let n of boardNumbers()){let cls="cell",tag="";if(QUIZ_SQUARES.includes(n)){cls+=" event";tag="🧠"}if(LADDERS[n]){cls+=" ladder";tag="🪜"}if(SNAKES[n]){cls+=" snake";tag="🐍"}if(ADULT_SQUARES.includes(n)&&adult){cls+=" adult-event";tag=state.challengeMode==="pairs"?"💞":"🔥"}let occupants=players.filter(p=>(state.positions?.[p.id]||0)===n).map(p=>p.character||"🎮").join("");cells.push(`<div class="cell ${cls}" id="cell-${n}"><span class="number">${n}</span><span class="board-label">${tag}</span><span class="pips">${occupants}</span></div>`)}let active=activePlayer();const need=100-(state.positions?.[active?.id]||0);$("game").innerHTML=`<h3>🐍 Ular Tangga</h3><p>Giliran: <b>${escapeHtml(active?.nick||"")}</b> ${active?.character||""} • <span class="muted">Butuh ${need} ke 100</span></p><div class="board">${cells.join("")}</div><div class="dicewrap"><div id="diceface" class="dice">🎲</div><button id="dice" ${active?.id!==me.id||busy?"disabled":""}>Lempar dadu</button><span id="moveNote" class="move-note"></span></div><p>${players.map(p=>`${p.character||"🎮"} ${escapeHtml(p.nick)}: ${state.positions?.[p.id]||0}`).join(" • ")}</p><p class="muted">🧠 Quiz • 🪜 Tangga • 🐍 Ular ${adult?(state.challengeMode==="pairs"?"• 💞 Tantangan pasangan 21+":"• 🔥 Tantangan 21+"):""}</p>`;const dice=$("dice");if(dice)dice.onclick=roll;}
+
 async function roll(){
  if(busy||!state?.started||activePlayer()?.id!==me.id)return;
- busy=true;const btn=$("dice"),face=$("diceface");if(btn)btn.disabled=true;
+ busy=true;const btn=$("dice"),face=$("diceface"),note=$("moveNote");if(btn)btn.disabled=true;
  const result=1+Math.floor(Math.random()*6);
  if(face){face.textContent="⚀";face.classList.remove("rolling");void face.offsetWidth;face.classList.add("rolling");}
  await delay(720);if(face)face.textContent=["","⚀","⚁","⚂","⚃","⚄","⚅"][result];
  const old=Number(state.positions?.[me.id]||0);
- // Aturan klasik: harus tepat 100 untuk menang; jika lewat, pion tetap.
- const raw=old+result;const dest=raw>100?old:raw;
- if(dest===old){
-   modal("🎲 Belum bisa maju",`Dadu menunjukkan ${result}. Kamu perlu angka yang tepat untuk mencapai kotak 100.`);
-   setTimeout(()=>{closeModal();finishSnakeTurn();},1100);return;
+ const move=calculateSnakeMove(old,result,100);
+ if(note){
+  const need=100-old;
+  note.textContent=move.bounced?`Dadu ${result} (butuh ${need}) → ke 100 lalu kembali ke ${move.dest}`:`Dadu ${result} → ke ${move.dest}`;
  }
- await animateToken(old,dest);
- if(dest===100){state.winner=me.id;state.started=false;await saveState();busy=false;render();modal("🏆 Pemenang!",`<div class="challenge-card">${escapeHtml(me.nick)} berhasil mencapai kotak 100! 🎉</div><button id="done">Tutup</button>`);$("done").onclick=closeModal;return;}
- await resolveSnakeLanding(dest);
+ await animatePath(move.path);
+ if(move.won){
+  state.winner=me.id;state.started=false;await saveState();busy=false;render();
+  modal("🏆 Pemenang!",`<div class="challenge-card">${escapeHtml(me.nick)} berhasil mencapai kotak 100! 🎉</div><button id="done">Tutup</button>`);
+  $("done").onclick=closeModal;return;
+ }
+ if(move.bounced){
+  modal("↩️ Melangkah lalu kembali!",`Kamu butuh <b>${100-old}</b> langkah ke 100, namun dadu menunjukkan <b>${result}</b>. Pion melangkah ke 100 lalu kembali ke kotak <b>${move.dest}</b>.`);
+  await delay(900);closeModal();
+ }
+ await resolveSnakeLanding(move.dest);
 }
-async function animateToken(from,to){
- for(let step=from+1;step<=to;step++){
-   state.positions[me.id]=step;await saveState();renderSnake();
-   const cell=$("cell-"+step);if(cell){cell.classList.add("step-highlight");}
-   await delay(220);
+
+async function animatePath(path){
+ for(let i=1;i<path.length;i++){
+  state.positions[me.id]=path[i];await saveState();renderSnake();
+  const cell=$("cell-"+path[i]);if(cell){cell.classList.add("step-highlight");}
+  await delay(210);
  }
 }
+
 async function resolveSnakeLanding(pos){
- // Resolusi berulang menjaga efek ular/tangga selalu dijalankan bila kotak tujuan juga khusus.
  let finalPos=pos,guard=0;
  while(guard++<3){
-   if(LADDERS[finalPos]){
-     const target=LADDERS[finalPos];modal("🪜 Naik tangga!",`Pion naik dari kotak ${finalPos} ke kotak ${target}.`);
-     await delay(650);closeModal();await animateJump(target);finalPos=target;continue;
-   }
-   if(SNAKES[finalPos]){
-     const target=SNAKES[finalPos];modal("🐍 Terkena ular!",`Pion turun dari kotak ${finalPos} ke kotak ${target}.`);
-     await delay(650);closeModal();await animateJump(target);finalPos=target;continue;
-   }
-   break;
+  if(LADDERS[finalPos]){
+   const target=LADDERS[finalPos];modal("🪜 Naik tangga!",`Pion naik dari kotak ${finalPos} ke kotak ${target}.`);
+   await delay(650);closeModal();await animateJump(target);finalPos=target;continue;
+  }
+  if(SNAKES[finalPos]){
+   const target=SNAKES[finalPos];modal("🐍 Terkena ular!",`Pion turun dari kotak ${finalPos} ke kotak ${target}.`);
+   await delay(650);closeModal();await animateJump(target);finalPos=target;continue;
+  }
+  break;
  }
  state.positions[me.id]=finalPos;await saveState();renderSnake();
  if(ADULT_SQUARES.includes(finalPos)&&adult){busy=false;render();showChallenge(true);return;}
  if(QUIZ_SQUARES.includes(finalPos)){busy=false;render();quizSnake();return;}
  await finishSnakeTurn();
 }
+
 async function animateJump(target){
  state.positions[me.id]=target;await saveState();renderSnake();
  const cell=$("cell-"+target);if(cell)cell.classList.add("step-highlight");await delay(500);

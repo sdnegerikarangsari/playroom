@@ -1,20 +1,123 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLAYROOM — Multiplayer</title><link rel="stylesheet" href="style.css"></head>
-<body><div id="app"><header><div class="brand"><span class="brandicon">🎮</span> PLAYROOM</div><div id="connection" class="connection">Belum terhubung</div></header>
-<main>
-<section id="home" class="panel home"><div class="hero"><span class="eyebrow">MULTIPLAYER • PARTY GAME</span><h1>Play together.<br><span>Have fun.</span></h1><p>Ruang bermain online untuk teman-teman.</p></div>
-<label>Nickname <input id="nickname" maxlength="18" placeholder="Nama pemain"></label>
-<label>Pilih karakter pion</label><div id="characterPicker" class="character-picker"></div>
-<div class="row room-actions"><button id="create">✨ Buat Room</button><input id="roomcode" maxlength="8" placeholder="Kode room"><button id="join">Gabung</button></div>
-<div class="games"><article><div class="gameicon">🐍</div><h2>Ular Tangga</h2><p>2–4 pemain • quiz • event • tantangan</p></article><article><div class="gameicon">⭕</div><h2>Tic Tac Toe</h2><p>2 pemain • quiz gate • X/O pilihanmu</p></article></div>
-<label class="check"><input type="checkbox" id="adultmode"> <span><b>Aktifkan mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
-<label class="check"><input type="checkbox" id="pairmode"> <span><b>Mode tantangan pasangan 21+</b><small>Gunakan untuk pasangan dewasa yang sama-sama setuju; hanya aktif jika mode 21+ diaktifkan.</small></span></label>
-<label>Simbol pilihan Tic Tac Toe <select id="symbolChoice"><option value="X">X (emas)</option><option value="O">O (pink)</option></select></label>
-<label>Game <select id="gameselect"><option value="snake">🐍 Ular Tangga</option><option value="ttt">⭕ Tic Tac Toe</option></select></label>
-</section>
-<section id="room" class="panel hidden"><div class="row between"><div><span class="eyebrow">ROOM PARTY</span><h2>Room <span id="codeDisplay" class="roomcode"></span></h2></div><button id="leave" class="secondary">Keluar</button></div>
-<div id="players" class="players"></div><div class="row roomcontrols"><button id="start">Mulai game</button><button id="copy" class="secondary">Salin undangan</button></div><div id="game"></div><div id="status"></div></section>
-</main><div id="modal" class="modal hidden"><div class="modalbox"><button id="modalclose" class="secondary close">×</button><h2 id="modtitle"></h2><div id="modbody"></div></div></div>
-<footer>PLAYROOM • Main dengan nyaman, saling menghormati, dan semua tantangan boleh dilewati.</footer></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="questions.js"></script><script src="app.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PLAYROOM — Multiplayer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">
+        <span class="brandicon" aria-hidden="true">🎮</span>
+        <span>PLAYROOM</span>
+      </div>
+      <div id="connection" class="connection">Belum terhubung</div>
+    </header>
+
+    <main>
+      <section id="home" class="panel home">
+        <div class="hero">
+          <span class="eyebrow">MULTIPLAYER • PARTY GAME</span>
+          <h1>Play together.<br><span>Have fun.</span></h1>
+          <p>Ruang bermain online untuk teman-teman dan pasangan.</p>
+        </div>
+
+        <label for="nickname">
+          Nickname
+          <input id="nickname" maxlength="18" placeholder="Nama pemain" autocomplete="nickname" />
+        </label>
+
+        <label>Pilih karakter pion</label>
+        <div id="characterPicker" class="character-picker"></div>
+
+        <div class="row room-actions">
+          <button id="create" type="button">✨ Buat Room</button>
+          <input id="roomcode" maxlength="8" placeholder="Kode room" aria-label="Kode room" />
+          <button id="join" type="button">Gabung</button>
+        </div>
+
+        <div class="games">
+          <article>
+            <div class="gameicon" aria-hidden="true">🐍</div>
+            <h2>Ular Tangga</h2>
+            <p>2–4 pemain • quiz • event • tantangan</p>
+          </article>
+          <article>
+            <div class="gameicon" aria-hidden="true">⭕</div>
+            <h2>Tic Tac Toe</h2>
+            <p>2 pemain • quiz gate • X/O pilihanmu</p>
+          </article>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="adultmode" />
+          <span>
+            <b>Aktifkan mode tantangan 21+</b>
+            <small>Tantangan dewasa, sukarela, bisa diganti atau dilewati kapan saja.</small>
+          </span>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="pairmode" />
+          <span>
+            <b>Mode tantangan pasangan 21+</b>
+            <small>Khusus pasangan dewasa yang saling setuju; otomatis mengaktifkan mode 21+.</small>
+          </span>
+        </label>
+
+        <label for="symbolChoice">
+          Simbol pilihan Tic Tac Toe
+          <select id="symbolChoice">
+            <option value="X">X (emas)</option>
+            <option value="O">O (pink)</option>
+          </select>
+        </label>
+
+        <label for="gameselect">
+          Game
+          <select id="gameselect">
+            <option value="snake">🐍 Ular Tangga</option>
+            <option value="ttt">⭕ Tic Tac Toe</option>
+          </select>
+        </label>
+      </section>
+
+      <section id="room" class="panel hidden">
+        <div class="row between">
+          <div>
+            <span class="eyebrow">ROOM PARTY</span>
+            <h2>Room <span id="codeDisplay" class="roomcode"></span></h2>
+          </div>
+          <button id="leave" type="button" class="secondary">Keluar</button>
+        </div>
+
+        <div id="players" class="players"></div>
+
+        <div class="row roomcontrols">
+          <button id="start" type="button">Mulai game</button>
+          <button id="copy" type="button" class="secondary">Salin undangan</button>
+        </div>
+
+        <div id="game"></div>
+        <div id="status"></div>
+      </section>
+    </main>
+
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modtitle">
+      <div class="modalbox">
+        <button id="modalclose" type="button" class="secondary close" aria-label="Tutup">×</button>
+        <h2 id="modtitle"></h2>
+        <div id="modbody"></div>
+      </div>
+    </div>
+
+    <footer>PLAYROOM • Main dengan nyaman, saling menghormati, dan semua tantangan boleh dilewati.</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
