@@ -19,7 +19,27 @@ quiz:[
 {q:"Hewan mamalia yang bertelur antara lain?",a:["Kucing","Platipus","Sapi","Kuda"],correct:1},
 {q:"Bilangan prima terkecil adalah?",a:["0","1","2","3"],correct:2},
 {q:"Hari kemerdekaan Indonesia diperingati tanggal?",a:["1 Juni","17 Agustus","20 Mei","10 November"],correct:1},
-{q:"Alat untuk mengukur suhu adalah?",a:["Barometer","Termometer","Higrometer","Anemometer"],correct:1}
+{q:"Alat untuk mengukur suhu adalah?",a:["Barometer","Termometer","Higrometer","Anemometer"],correct:1},
+{q:"Berapa jumlah planet dalam tata surya?",a:["7","8","9","10"],correct:1},
+{q:"Bahan utama tempe adalah?",a:["Jagung","Kedelai","Singkong","Kentang"],correct:1},
+{q:"Negara dengan luas wilayah terbesar adalah?",a:["Kanada","China","Rusia","Brasil"],correct:2},
+{q:"Satuan energi dalam SI adalah?",a:["Newton","Joule","Pascal","Volt"],correct:1},
+{q:"Berapa hasil 15 + 27?",a:["32","40","42","45"],correct:2},
+{q:"Ibukota Australia adalah?",a:["Sydney","Melbourne","Canberra","Perth"],correct:2},
+{q:"Alat untuk melihat benda sangat kecil adalah?",a:["Teleskop","Mikroskop","Periskop","Binokular"],correct:1},
+{q:"Hewan yang dikenal sebagai mamalia terbesar?",a:["Gajah","Paus biru","Jerapah","Hiu paus"],correct:1},
+{q:"Berapa sisi pada persegi?",a:["3","4","5","6"],correct:1},
+{q:"Hari pertama dalam kalender Masehi adalah?",a:["1 Januari","1 Maret","1 April","1 Juli"],correct:0},
+{q:"Gas yang paling banyak di atmosfer bumi?",a:["Oksigen","Nitrogen","Karbon dioksida","Hidrogen"],correct:1},
+{q:"Penemu teori relativitas adalah?",a:["Newton","Einstein","Galileo","Tesla"],correct:1},
+{q:"Sungai terpanjang yang sering disebut dalam referensi dunia?",a:["Amazon","Nil","Yangtze","Mississippi"],correct:1},
+{q:"Berapa menit dalam 2 jam?",a:["100","110","120","130"],correct:2},
+{q:"Benua tempat negara Mesir berada terutama?",a:["Asia","Afrika","Eropa","Amerika"],correct:1},
+{q:"Alat musik dengan tuts hitam dan putih?",a:["Biola","Piano","Gitar","Suling"],correct:1},
+{q:"Sumber energi utama bagi bumi?",a:["Bulan","Matahari","Angin","Laut"],correct:1},
+{q:"Lambang kimia air adalah?",a:["CO2","O2","H2O","NaCl"],correct:2},
+{q:"Berapa jumlah bulan dalam satu tahun?",a:["10","11","12","13"],correct:2},
+{q:"Bagian tumbuhan yang umumnya menyerap air?",a:["Daun","Bunga","Akar","Buah"],correct:2}
 ],
 challenge:[
 "Ceritakan pengalaman paling lucu atau memalukan yang bersedia kamu bagikan.",
@@ -59,5 +79,22 @@ adult:[
 "Jawab pertanyaan pilihan grup yang disepakati dan nyaman—atau skip.",
 "Peragakan adegan romantis ala drama secara solo—atau skip.",
 "Bagikan hal yang membuatmu merasa dihargai dalam hubungan—atau skip."
+],
+pairs:[
+"Saling sebutkan satu kualitas nonfisik yang kalian hargai dari pasangan (atau skip).",
+"Ceritakan ide kencan sederhana yang ingin dicoba bersama, tanpa kewajiban melakukannya.",
+"Pilih pertanyaan romantis ringan yang ingin dijawab pasangan; pasangan boleh pass.",
+"Buat pickup line cheesy untuk pasangan, dengan izin dan tanpa tekanan.",
+"Sebutkan lagu yang mengingatkan pada momen menyenangkan bersama.",
+"Saling berbagi satu hal yang membuat kalian merasa didengar atau dihargai.",
+"Reka adegan pertemuan pertama yang dramatis selama 15 detik, hanya jika nyaman.",
+"Pilih: pujian, cerita lucu, atau pass. Pasangan menentukan pilihan yang nyaman.",
+"Ceritakan bentuk perhatian kecil yang paling berarti bagimu.",
+"Tanyakan hal romantis ringan yang belum pernah dibahas; kedua pihak boleh pass.",
+"Buat rencana date night imajiner dengan anggaran kecil.",
+"Saling menyampaikan satu harapan positif untuk waktu bersama ke depan.",
+"Tebak makanan atau minuman favorit pasangan; pasangan boleh mengungkap jawabannya.",
+"Buat toast singkat untuk hal yang kalian syukuri dalam hubungan.",
+"Pilih kartu alternatif atau skip tanpa penjelasan."
 ]
 };
