@@ -37,30 +37,43 @@ $("create").onclick=createRoom;$("join").onclick=joinRoom;
 $("copy").onclick=()=>{const url=location.href.split("?")[0]+"?room="+room;navigator.clipboard.writeText(url).then(()=>alert("Link undangan disalin: "+url));};
 $("leave").onclick=async()=>{if(channel)await sb.removeChannel(channel);if(me&&room)await sb.from("room_players").delete().eq("room_code",room).eq("player_id",me.id);room=null;me=null;show("home");$("connection").textContent="Keluar dari room";};
 $("start").onclick=async()=>{if(!host)return alert("Host yang memulai game.");if(players.length<(gameType==="ttt"?2:2))return alert("Minimal 2 pemain.");const notReady=players.filter(p=>!state?.ready?.[p.id]);if(notReady.length&&!confirm(`${notReady.length} pemain belum siap. Mulai tetap?`))return;if(gameType==="snake"){state.positions={};players.forEach(p=>state.positions[p.id]=0);state.turn=0;}else{state.ttt=Array(9).fill("");state.tttTurn=0;}state.started=true;state.ready={};state.winner=null;state.challenge=null;state.tttResult=null;lastTTTOutcomeKey=null;initSessionDecks();await saveState();render();};
-function render(){if(!room)return;updatePlayers();$("start").disabled=!host;$("start").textContent=state.started?"Game berlangsung":"Mulai game";if(!state.started){renderLobbyProfile();return;}gameType=state.game;if(gameType==="snake")renderSnake();else renderTTT();}
+function render(){if(!room)return;updatePlayers();$("start").disabled=!host;$("start").textContent=state.started?"Game berlangsung":"Mulai game";gameType=state.game;if(!state.started){if(gameType==="ttt"&&state.tttResult){renderTTT();return;}renderLobbyProfile();return;}if(gameType==="snake")renderSnake();else renderTTT();}
 function activePlayer(){return players[(state.turn||0)%players.length]}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function initSessionDecks(){state.quizDeck=shuffle(BANK.quiz.map((_,i)=>i));state.challengeDeck=shuffle(BANK.challenge.map((_,i)=>i));state.adultDeck=shuffle(BANK.adult.map((_,i)=>i));state.pairDeck=shuffle((BANK.pairs||BANK.adult).map((_,i)=>i));state.drawHistory={quizDeck:[],challengeDeck:[],adultDeck:[],pairDeck:[]};}
+function cardIdentity(card){
+ const raw=typeof card==="string"?card:(card?.q||"");
+ return String(raw).normalize("NFKC").toLocaleLowerCase("id").replace(/\s+/g," ").trim();
+}
+function initSessionDecks(){
+ state.quizDeck=shuffle(BANK.quiz.map((_,i)=>i));
+ state.challengeDeck=shuffle(BANK.challenge.map((_,i)=>i));
+ state.adultDeck=shuffle(BANK.adult.map((_,i)=>i));
+ state.pairDeck=shuffle((BANK.pairs||BANK.adult).map((_,i)=>i));
+ state.drawHistory={quizDeck:[],challengeDeck:[],adultDeck:[],pairDeck:[]};
+}
 function draw(deckKey,pool,playerId=me?.id){
+ if(!Array.isArray(pool)||!pool.length)throw new Error("Kumpulan kartu kosong: "+deckKey);
  const history=state.drawHistory||(state.drawHistory={});
- history[deckKey]=history[deckKey]||[];
- // Setiap kartu dipakai satu kali sampai seluruh isi dek habis.
- // Saat dek diulang, kartu terakhir tidak langsung muncul lagi.
- if(!state[deckKey]||!state[deckKey].length){
-  const used=new Set(history[deckKey]);
-  let fresh=pool.map((_,i)=>i).filter(i=>!used.has(i));
+ const used=Array.isArray(history[deckKey])?history[deckKey]:[];
+ const usedSet=new Set(used);
+ let deck=Array.isArray(state[deckKey])?state[deckKey].filter(i=>Number.isInteger(i)&&i>=0&&i<pool.length):[];
+ deck=deck.filter(i=>!usedSet.has(cardIdentity(pool[i])));
+ if(!deck.length){
+  let fresh=pool.map((_,i)=>i).filter(i=>!usedSet.has(cardIdentity(pool[i])));
   if(!fresh.length){
-   const previous=history[deckKey].length?history[deckKey][history[deckKey].length-1]:-1;
-   fresh=pool.map((_,i)=>i).filter(i=>i!==previous);
+   const last=used[used.length-1];
+   fresh=pool.map((_,i)=>i).filter(i=>cardIdentity(pool[i])!==last);
    if(!fresh.length)fresh=pool.map((_,i)=>i);
    history[deckKey]=[];
   }
-  state[deckKey]=shuffle(fresh);
+  deck=shuffle(fresh);
  }
- const idx=state[deckKey].pop();
- history[deckKey].push(idx);
- // Catat siapa mendapat kartu, agar audit/penyesuaian per-player bisa dilakukan.
- state.lastDraw={deck:deckKey,playerId:playerId||null,index:idx};
+ const idx=deck.pop();
+ state[deckKey]=deck;
+ const identity=cardIdentity(pool[idx]);
+ history[deckKey]=history[deckKey]||[];
+ history[deckKey].push(identity);
+ state.lastDraw={deck:deckKey,playerId:playerId||null,index:idx,identity};
  return pool[idx];
 }
 // Peta papan 10x10 klasik. Angka di kiri adalah kotak awal; nilai adalah kotak tujuan.
@@ -123,7 +136,7 @@ async function resolveSnakeLanding(pos){
    break;
  }
  state.positions[me.id]=finalPos;await saveState();renderSnake();
- if(ADULT_SQUARES.includes(finalPos)&&adult){busy=false;render();showChallenge(true);return;}
+ if(ADULT_SQUARES.includes(finalPos)&&adult){busy=false;render();await showChallenge(true);return;}
  if(QUIZ_SQUARES.includes(finalPos)){busy=false;render();quizSnake();return;}
  await finishSnakeTurn();
 }
@@ -133,8 +146,8 @@ async function animateJump(target){
 }
 async function finishSnakeTurn(){state.turn=(state.turn+1)%players.length;await saveState();busy=false;render();}
 
-function quizSnake(){let q=draw("quizDeck",BANK.quiz);modal("🧠 Quiz kotak",`<p>${escapeHtml(q.q)}</p>${q.a.map((a,i)=>`<button class="answer" data-i="${i}">${escapeHtml(a)}</button>`).join("")}`);document.querySelectorAll(".answer").forEach(b=>b.onclick=async()=>{let ok=+b.dataset.i===q.correct;closeModal();if(ok)state.positions[me.id]=Math.min(100,(state.positions[me.id]||0)+2);else state.positions[me.id]=Math.max(0,(state.positions[me.id]||0)-1);state.turn=(state.turn+1)%players.length;await saveState();render();});}
-function showChallenge(isSquare=false,loser=null){
+async function quizSnake(){let q=draw("quizDeck",BANK.quiz);await saveState();modal("🧠 Quiz kotak",`<p>${escapeHtml(q.q)}</p>${q.a.map((a,i)=>`<button class="answer" data-i="${i}">${escapeHtml(a)}</button>`).join("")}`);document.querySelectorAll(".answer").forEach(b=>b.onclick=async()=>{let ok=+b.dataset.i===q.correct;closeModal();if(ok)state.positions[me.id]=Math.min(100,(state.positions[me.id]||0)+2);else state.positions[me.id]=Math.max(0,(state.positions[me.id]||0)-1);state.turn=(state.turn+1)%players.length;await saveState();render();});}
+async function showChallenge(isSquare=false,loser=null){
  if(!adult)return;
  const isPairs=state.challengeMode==="pairs";
  const pool=isPairs?(BANK.pairs||BANK.adult):(BANK.adult||[]);
@@ -142,13 +155,14 @@ function showChallenge(isSquare=false,loser=null){
  const title=isPairs?"💞 Tantangan Pasangan 21+":"🔥 Tantangan 21+";
  const who=loser||me?.nick||"Pemain";
  const c=draw(deckKey,pool);
+ await saveState();
  modal(isSquare?title:title,`<p>${escapeHtml(who)}, kartu tantangan:</p><div class="challenge-card">${escapeHtml(c)}</div><p><small>Semua tantangan bersifat sukarela. Skip kapan saja tanpa penalti.</small></p><div class="row"><button id="acceptchallenge">Saya pilih tantangan</button><button id="skipchallenge" class="secondary">Skip / ganti</button></div>`);
  $("acceptchallenge").onclick=()=>{modal("Pilihan pemain",`<div class="challenge-card">${escapeHtml(c)}</div><button id="finishchallenge">Selesai</button>`);$("finishchallenge").onclick=advanceSnakeTurn;};
- $("skipchallenge").onclick=()=>{const replacement=draw(deckKey,pool);modal("Kartu pengganti",`<div class="challenge-card">${escapeHtml(replacement)}</div><button id="finishchallenge">Selesai</button>`);$("finishchallenge").onclick=advanceSnakeTurn;};
+ $("skipchallenge").onclick=async()=>{const replacement=draw(deckKey,pool);await saveState();modal("Kartu pengganti",`<div class="challenge-card">${escapeHtml(replacement)}</div><button id="finishchallenge">Selesai</button>`);$("finishchallenge").onclick=advanceSnakeTurn;};
 }
 async function advanceSnakeTurn(){closeModal();if(state.started&&gameType==="snake"){await finishSnakeTurn();}}
 function renderTTT(){let current=players[state.tttTurn],sym=state.symbols?.[current?.id]||"X",symbolClass=v=>v==="X"?"x":v==="O"?"o":"";let wins=state.winningLine||[];$("game").innerHTML=`<div class="ttt-head"><h3>⭕ Tic Tac Toe</h3><p>Giliran <b>${escapeHtml(current?.nick||"")}</b> • <span class="${symbolClass(sym)}">${sym}</span></p><p>Quiz gate: jawab benar sebelum memilih kotak.</p></div><div class="ttt">${state.ttt.map((v,i)=>`<button class="${symbolClass(v)} ${wins.includes(i)?"marked":""}" data-i="${i}" ${v||!state.started?"disabled":""}>${v||""}</button>`).join("")}</div><div class="row"><button id="resettt" class="secondary">Rematch (host)</button></div>`;document.querySelectorAll(".ttt button").forEach(b=>b.onclick=()=>gate(+b.dataset.i));$("resettt").onclick=()=>{if(!host)return alert("Host saja.");state.ttt=Array(9).fill("");state.tttTurn=0;state.started=true;state.winner=null;state.winningLine=[];state.tttResult=null;lastTTTOutcomeKey=null;saveState();render();};if(state.tttResult)showTTTOutcome();}
-function gate(index){if(players[state.tttTurn]?.id!==me.id||busy)return;busy=true;let q=draw("quizDeck",BANK.quiz);modal("🧠 Quiz gate",`<p>${escapeHtml(q.q)}</p>${q.a.map((a,i)=>`<button class="answer" data-i="${i}">${escapeHtml(a)}</button>`).join("")}`);document.querySelectorAll(".answer").forEach(b=>b.onclick=async()=>{let ok=+b.dataset.i===q.correct;closeModal();if(!ok){modal("Belum tepat",`<p>Jawaban kurang tepat. Giliran berpindah.</p><button id="ok">Lanjut</button>`);$("ok").onclick=async()=>{closeModal();state.tttTurn=(state.tttTurn+1)%players.length;await saveState();busy=false;render();};return;}let player=players[state.tttTurn];state.ttt[index]=state.symbols[player.id]|| (state.tttTurn===0?"X":"O");let line=winningLine(state.ttt);if(line||state.ttt.every(Boolean)){state.started=false;state.winner=line?player.id:null;state.winningLine=line||[];if(line){let loser=players.find(p=>p.id!==player.id);let pool=state.challengeMode==="pairs"?(BANK.pairs||BANK.adult):(BANK.adult||[]);let deckKey=state.challengeMode==="pairs"?"pairDeck":"adultDeck";let card=adult?draw(deckKey,pool):null;state.tttResult={id:Date.now()+"-"+player.id,winnerId:player.id,loserId:loser?.id||null,winnerName:player.nick,loserName:loser?.nick||"Pemain",challenge:card,challengeStatus:adult?"pending":"disabled",mode:state.challengeMode};}await saveState();busy=false;render();if(!line)modal("🤝 Seri",`<p>Pertandingan seri! Tidak ada pemain yang kalah.</p><button id="closeTie">Tutup</button>`);if($("closeTie"))$("closeTie").onclick=closeModal;return;}state.tttTurn=(state.tttTurn+1)%players.length;await saveState();busy=false;render();});}
+async function gate(index){if(players[state.tttTurn]?.id!==me.id||busy)return;busy=true;let q=draw("quizDeck",BANK.quiz);await saveState();modal("🧠 Quiz gate",`<p>${escapeHtml(q.q)}</p>${q.a.map((a,i)=>`<button class="answer" data-i="${i}">${escapeHtml(a)}</button>`).join("")}`);document.querySelectorAll(".answer").forEach(b=>b.onclick=async()=>{let ok=+b.dataset.i===q.correct;closeModal();if(!ok){modal("Belum tepat",`<p>Jawaban kurang tepat. Giliran berpindah.</p><button id="ok">Lanjut</button>`);$("ok").onclick=async()=>{closeModal();state.tttTurn=(state.tttTurn+1)%players.length;await saveState();busy=false;render();};return;}let player=players[state.tttTurn];state.ttt[index]=state.symbols[player.id]|| (state.tttTurn===0?"X":"O");let line=winningLine(state.ttt);if(line||state.ttt.every(Boolean)){state.started=false;state.winner=line?player.id:null;state.winningLine=line||[];if(line){let loser=players.find(p=>p.id!==player.id);let pool=state.challengeMode==="pairs"?(BANK.pairs||BANK.adult):(BANK.adult||[]);let deckKey=state.challengeMode==="pairs"?"pairDeck":"adultDeck";let card=adult?draw(deckKey,pool):null;state.tttResult={id:Date.now()+"-"+player.id,winnerId:player.id,loserId:loser?.id||null,winnerName:player.nick,loserName:loser?.nick||"Pemain",challenge:card,challengeStatus:adult?"pending":"disabled",mode:state.challengeMode};}await saveState();busy=false;render();if(!line)modal("🤝 Seri",`<p>Pertandingan seri! Tidak ada pemain yang kalah.</p><button id="closeTie">Tutup</button>`);if($("closeTie"))$("closeTie").onclick=closeModal;return;}state.tttTurn=(state.tttTurn+1)%players.length;await saveState();busy=false;render();});}
 function showTTTOutcome(){const r=state?.tttResult;if(!r||!me||lastTTTOutcomeKey===r.id)return;lastTTTOutcomeKey=r.id;const iWon=me.id===r.winnerId;const iLost=me.id===r.loserId;const winner=escapeHtml(r.winnerName||"Pemenang"),loser=escapeHtml(r.loserName||"Pemain");if(iWon){modal("🏆 Kamu Menang!",`<div class="result-pop winner-pop"><div class="result-emoji">🏆</div><h2>Selamat, ${winner}!</h2><p>Kamu memenangkan Tic Tac Toe.</p><div class="challenge-card">${r.challengeStatus==="pending"?`${loser} mendapatkan tantangan 21+.`:r.challengeStatus==="disabled"?"Mode tantangan 21+ tidak aktif.":r.challengeStatus==="done"?`${loser} telah menyelesaikan atau melewati tantangan.`:`Tantangan ${loser} sedang diperbarui.`}</div><button id="closeTTTResult">Lihat papan</button></div>`);$("closeTTTResult").onclick=closeModal;return;}if(iLost){if(r.challengeStatus==="disabled"){modal("Pertandingan Selesai",`<div class="result-pop"><div class="result-emoji">🎮</div><h2>${winner} menang!</h2><p>Mode tantangan 21+ tidak aktif di room ini.</p><button id="closeTTTResult">Tutup</button></div>`);$("closeTTTResult").onclick=closeModal;return;}const card=escapeHtml(r.challenge||"Pilih tantangan yang nyaman untuk kalian berdua.");modal("🔥 Tantangan untuk Kamu",`<div class="result-pop loser-pop"><div class="result-emoji">🎴</div><h2>${winner} menang!</h2><p>Kamu kalah. Ini kartu tantanganmu:</p><div class="challenge-card">${card}</div><p class="muted">Tantangan bersifat sukarela. Kamu boleh mengganti atau melewatinya tanpa penalti.</p><div class="row"><button id="acceptTTTChallenge">Lakukan Tantangan</button><button id="replaceTTTChallenge" class="secondary">Ganti</button><button id="skipTTTChallenge" class="secondary">Lewati</button></div></div>`);$("acceptTTTChallenge").onclick=async()=>{state.tttResult.challengeStatus="done";await saveState();modal("Tantangan Dipilih",`<div class="challenge-card">${card}</div><p>Tantangan dipilih. Pastikan semua pihak nyaman dan setuju.</p><button id="closeTTTResult">Selesai</button>`);$("closeTTTResult").onclick=closeModal;};$("replaceTTTChallenge").onclick=async()=>{let pool=r.mode==="pairs"?(BANK.pairs||BANK.adult):(BANK.adult||[]);let key=r.mode==="pairs"?"pairDeck":"adultDeck";state.tttResult.challenge=draw(key,pool);state.tttResult.challengeStatus="pending";lastTTTOutcomeKey=null;await saveState();showTTTOutcome();};$("skipTTTChallenge").onclick=async()=>{state.tttResult.challengeStatus="skipped";await saveState();modal("Tantangan Dilewati",`<p>Kamu memilih melewati tantangan. Tidak ada penalti.</p><button id="closeTTTResult">Tutup</button>`);$("closeTTTResult").onclick=closeModal;};return;}modal("🏁 Pertandingan Selesai",`<p>${winner} memenangkan permainan.</p><p>${loser} mendapatkan tantangan.</p><button id="closeTTTResult">Tutup</button>`);$("closeTTTResult").onclick=closeModal;}
 function winningLine(b){return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(a=>a.every(i=>b[i]&&b[i]===b[a[0]]))||null;}
 if(new URLSearchParams(location.search).get("room"))$("roomcode").value=new URLSearchParams(location.search).get("room");
