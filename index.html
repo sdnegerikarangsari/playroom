@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Playroom — Multiplayer</title><link rel="stylesheet" href="style.css"></head>
-<body><div id="app"><header><div class="brand">🎮 PLAYROOM</div><div id="connection">Offline / belum masuk room</div></header>
+<title>PLAYROOM — Multiplayer</title><link rel="stylesheet" href="style.css"></head>
+<body><div id="app"><header><div class="brand"><span class="brandicon">🎮</span> PLAYROOM</div><div id="connection" class="connection">Belum terhubung</div></header>
 <main>
-<section id="home" class="panel"><h1>Playroom</h1><p>Game online untuk bermain bersama teman.</p>
+<section id="home" class="panel home"><div class="hero"><span class="eyebrow">MULTIPLAYER • PARTY GAME</span><h1>Play together.<br><span>Have fun.</span></h1><p>Ruang bermain online untuk teman-teman.</p></div>
 <label>Nickname <input id="nickname" maxlength="18" placeholder="Nama pemain"></label>
-<div class="row"><button id="create">Buat Room</button><input id="roomcode" maxlength="8" placeholder="Kode room"><button id="join">Gabung</button></div>
-<div class="games"><article><h2>🐍 Ular Tangga</h2><p>2–4 pemain, quiz, tangga, ular dan kartu challenge.</p></article><article><h2>❌ Tic Tac Toe</h2><p>2 pemain. Jawab pertanyaan sebelum menaruh simbol.</p></article></div>
-<label class="check"><input type="checkbox" id="adultmode"> Aktifkan mode tantangan dewasa (21+, sukarela, dapat skip)</label>
-<label>Game <select id="gameselect"><option value="snake">Ular Tangga</option><option value="ttt">Tic Tac Toe</option></select></label>
+<label>Pilih karakter pion</label><div id="characterPicker" class="character-picker"></div>
+<div class="row room-actions"><button id="create">✨ Buat Room</button><input id="roomcode" maxlength="8" placeholder="Kode room"><button id="join">Gabung</button></div>
+<div class="games"><article><div class="gameicon">🐍</div><h2>Ular Tangga</h2><p>2–4 pemain • quiz • event • tantangan</p></article><article><div class="gameicon">⭕</div><h2>Tic Tac Toe</h2><p>2 pemain • quiz gate • X/O pilihanmu</p></article></div>
+<label class="check"><input type="checkbox" id="adultmode"> <span><b>Aktifkan mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
+<label>Simbol pilihan Tic Tac Toe <select id="symbolChoice"><option value="X">X (emas)</option><option value="O">O (pink)</option></select></label>
+<label>Game <select id="gameselect"><option value="snake">🐍 Ular Tangga</option><option value="ttt">⭕ Tic Tac Toe</option></select></label>
 </section>
-<section id="room" class="panel hidden"><div class="row between"><h2>Room <span id="codeDisplay"></span></h2><button id="leave" class="secondary">Keluar</button></div>
-<div id="players"></div><div class="row"><button id="start">Mulai game</button><button id="copy">Salin undangan</button></div><div id="game"></div><div id="status"></div></section>
+<section id="room" class="panel hidden"><div class="row between"><div><span class="eyebrow">ROOM PARTY</span><h2>Room <span id="codeDisplay" class="roomcode"></span></h2></div><button id="leave" class="secondary">Keluar</button></div>
+<div id="players" class="players"></div><div class="row roomcontrols"><button id="start">Mulai game</button><button id="copy" class="secondary">Salin undangan</button></div><div id="game"></div><div id="status"></div></section>
 </main><div id="modal" class="modal hidden"><div class="modalbox"><button id="modalclose" class="secondary close">×</button><h2 id="modtitle"></h2><div id="modbody"></div></div></div>
-<footer>Playroom • Prototype multiplayer • Main dengan saling menghormati</footer></div>
+<footer>PLAYROOM • Main dengan nyaman, saling menghormati, dan semua tantangan boleh dilewati.</footer></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="questions.js"></script><script src="app.js"></script></body></html>

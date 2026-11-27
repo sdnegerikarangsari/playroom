@@ -1,47 +1,25 @@
-# PLAYROOM — Multiplayer Mini Games (Prototype)
+# PLAYROOM Multiplayer — paket pembaruan visual
 
-Isi: Ular Tangga 2–4 pemain, Tic Tac Toe 2 pemain, Quiz gate, quiz squares, kartu challenge, mode challenge dewasa opsional, room-code, realtime.
+## Yang diperbarui
+- Pilihan 8 karakter pion emoji sebelum masuk room.
+- Dadu dengan animasi berputar dan hasil angka.
+- Pion bergerak satu langkah per animasi; efek ular/tangga.
+- Kotak quiz dan kotak tantangan 21+ (25 dan 75, hanya jika mode 21+ aktif).
+- Tic Tac Toe dengan warna X emas dan O pink, quiz gate, dan garis kemenangan.
+- Tantangan 21+ pada pemain kalah TTT jika mode tersebut aktif. Tantangan sukarela, bisa skip/ganti.
+- Responsif untuk ponsel dan desktop.
 
-## 1. Buat proyek Supabase
-1. Buka https://supabase.com dan buat project baru.
-2. Simpan Project URL dan anon/public key (Settings > API).
-3. SQL Editor > New query. Salin isi `supabase.sql`, lalu Run.
-4. Pastikan tabel `rooms` dan `room_players` dibuat dan Realtime diaktifkan.
+## Cara memperbarui aplikasi yang sudah ada
+1. Buat salinan/cadangan folder web app Anda.
+2. Ganti `index.html`, `style.css`, `app.js`, dan `questions.js` dengan file dari paket ini. Pertahankan URL dan key Supabase yang telah Anda masukkan di `app.js`; paket yang disertakan menggunakan placeholder.
+3. Di Supabase Dashboard → SQL Editor, jalankan perintah berikut (juga tersedia di akhir `supabase.sql`):
+   ```sql
+   alter table public.room_players add column if not exists character text default '🎮';
+   ```
+   Kolom ini menyimpan karakter pion setiap pemain.
+4. Pastikan `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di `app.js` tetap menggunakan milik proyek Anda.
+5. Upload file baru ke tempat hosting Anda, atau jalankan kembali lokal.
+6. Tes dalam dua browser/device berbeda: buat room, join, pilih game, mulai. Untuk Tic Tac Toe, gunakan dua pemain.
 
-## 2. Konfigurasi
-1. Buka `app.js`.
-2. Ganti `PASTE_SUPABASE_URL_HERE` dengan URL proyek.
-3. Ganti `PASTE_SUPABASE_ANON_KEY_HERE` dengan anon/public key.
-4. Simpan.
-
-## 3. Jalankan lokal
-Cara sederhana: buka `index.html` di browser (Chrome/Edge). Bila browser membatasi clipboard atau script, gunakan server lokal:
-- VS Code: pasang extension Live Server lalu klik kanan index.html > Open with Live Server.
-- Alternatif Python: `python -m http.server 8000` di folder lalu buka http://localhost:8000
-
-## 4. Deploy gratis
-### GitHub Pages
-1. Buat repository baru (mis. playroom).
-2. Upload semua file proyek.
-3. Repository Settings > Pages > Deploy from branch, pilih main/root.
-4. Tunggu URL Pages tersedia.
-
-### Cloudflare Pages
-1. Buat repository GitHub dan upload files.
-2. Cloudflare Dashboard > Workers & Pages > Create > Pages > Connect to Git.
-3. Build command kosong; output directory root `/` (atau `.` sesuai dashboard).
-4. Deploy.
-
-## 5. Bermain
-- Buka URL di beberapa perangkat/browser.
-- Nickname, pilih game dan checkbox mode challenge dewasa.
-- Host klik Buat Room, bagikan kode/link.
-- Teman masukkan kode lalu Gabung.
-- Host mulai game.
-
-## 6. Batasan prototype (penting)
-- Ini starter prototype, bukan produksi. Client-side state dan permissive RLS policies membuat room dapat dimanipulasi oleh klien; anon policies juga memungkinkan akses luas. Jangan gunakan untuk data pribadi.
-- Host controls start; turn validation belum kuat di server; reconnect, timer, anti-cheat, lobby browsing, moderation, player kick, private room enforcement, dan lock-in game mode masih perlu pengembangan.
-- Kode invitation dibuat pendek dan bukan mekanisme keamanan. Jangan menganggap checkbox 21+ sebagai verifikasi umur.
-- Tantangan dewasa bersifat ringan, sukarela, dapat di-skip. Hindari tekanan, tindakan berbahaya, konten seksual eksplisit, doxxing, atau aktivitas tanpa persetujuan.
-- Prototype game Tic Tac Toe memberi simbol X/O berdasar indeks giliran; pengujian multiplayer diperlukan dan beberapa edge case perlu dipoles.
+## Catatan
+Ini masih prototipe. Supabase RLS pada starter bersifat permisif; jangan gunakan untuk data sensitif. Validasi giliran dan state game dilakukan pada klien, sehingga tidak tahan cheating. Mode 21+ hanyalah toggle, bukan verifikasi umur. Tantangan tidak mengharuskan tindakan, kontak, pengungkapan pribadi, atau hal yang tidak nyaman; skip selalu diperbolehkan.

@@ -44,7 +44,12 @@ challenge:[
 "Skip atau pilih tantangan pengganti yang nyaman."
 ],
 adult:[
-"Bagikan kisah kencan atau pertemuan yang paling canggung—atau skip.",
+"Ceritakan pengalaman flirting yang paling gagal atau paling lucu yang nyaman kamu ceritakan—atau skip.",
+"Pilih seseorang untuk diberi pickup line paling cheesy yang bisa kamu buat (tanpa kontak fisik)—atau skip.",
+"Ungkapkan tipe date night idealmu dan satu hal yang membuatnya terasa romantis—atau skip.",
+"Jawab dengan jujur: green flag yang paling menarik bagimu dalam hubungan—atau skip.",
+"Buat suara atau ekspresi dramatis saat membaca pesan romantis fiktif—atau skip.",
+"Ceritakan momen ketika kamu pernah salah membaca sinyal flirting, jika nyaman—atau skip.",
 "Jawab: hal romantis sederhana yang paling kamu hargai?—atau skip.",
 "Peragakan flirting yang sangat dramatis, tanpa menyentuh siapa pun—atau skip.",
 "Bagikan red flag ringan yang membuatmu langsung kehilangan minat—atau skip.",
