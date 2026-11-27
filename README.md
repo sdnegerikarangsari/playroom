@@ -16,3 +16,8 @@
 Mode tantangan pasangan adalah aktivitas sukarela; gunakan hanya bila semua pemain dewasa dan menyetujuinya. Semua kartu dapat dilewati.
 
 Prototype ini masih memakai validasi permainan di sisi klien dan belum hardened untuk penggunaan publik.
+
+## Update 3
+- Tiap pertanyaan/tantangan mengambil kartu dari deck acak bersama yang tidak mengulang sampai deck habis; setelah deck habis, pengacakan menghindari kartu yang baru saja keluar.
+- Player dapat mengedit nickname dan karakter di lobby setelah bergabung, sebelum host memulai game. Perubahan tersimpan ke Supabase dan tersinkron ke player lain.
+- Pilihan karakter diperluas menjadi lebih dari 100 emoji.
