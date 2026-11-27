@@ -5,3 +5,7 @@
 /* Update 2: classic zig-zag board readability */
 .board{direction:ltr;grid-template-columns:repeat(10,minmax(0,1fr));width:100%;max-width:920px;margin-inline:auto}.cell{aspect-ratio:1/1;min-height:0}.cell .pips{max-width:100%;overflow-wrap:anywhere}.cell.adult-event{box-shadow:0 0 8px #c084fc99}
 @media(max-width:600px){.cell{aspect-ratio:1/1;min-height:0;padding:1px}.cell .number{font-size:.65rem}.cell .board-label{font-size:.45rem}.cell .pips{font-size:.72rem}}
+
+/* Feedback visual saat pion bergerak dan ketika efek ular/tangga terjadi */
+.cell.step-highlight{outline:3px solid #facc15;outline-offset:-3px;z-index:2;filter:brightness(1.25);}
+.cell.adult-event{border:2px solid #c084fc;box-shadow:inset 0 0 0 1px rgba(192,132,252,.35);}
