@@ -58,6 +58,7 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function diceFace(v){const on=PIPS[v]||[];return `<span class="pipgrid ${v?"":"blank"}">${Array.from({length:9},(_,i)=>`<i class="${on.includes(i)?"on":""}"></i>`).join("")}</span>`}
 const LETTERS=["A","B","C","D"];
 const POOLS={quiz:()=>BANK.quiz,challenge:()=>BANK.challenge,adult:()=>BANK.adult,pairs:()=>BANK.pairs||BANK.adult};
+const MAX_PLAYERS={snake:4,ttt:2,hangman:6};
 const DECK_OF={quiz:"quizDeck",challenge:"challengeDeck",adult:"adultDeck",pairs:"pairDeck"};
 const DEFAULT_PCT=65,PCT_MIN=30,PCT_MAX=70,ENDPOINTS=28;
 function randCode(){return Math.random().toString(36).substring(2,8).toUpperCase()}
@@ -235,6 +236,7 @@ async function saveSettings(){
  const pct=Math.max(PCT_MIN,Math.min(PCT_MAX,Math.round(d.pct)));
  if(game==="ttt"&&players.length>2)return alert(`Tic Tac Toe hanya untuk 2 pemain, room ini berisi ${players.length} pemain.`);
  if(game==="snake"&&players.length>4)return alert("Ular Tangga maksimal 4 pemain.");
+ if(game==="hangman"&&players.length>6)return alert("Tebak Kata maksimal 6 pemain.");
  state.game=game;
  state.theme=d.theme||"cerah";
  state.challengeMode=pairOn?"pairs":"general";
@@ -257,12 +259,12 @@ function renderLobby(){
  if(!host)draft=null;
  if(host&&!draft)draft=settingsNow();
  const d=host?draft:settingsNow(),pct=d.pct,quizN=Math.ceil(pct/2),chalN=pct-quizN,plainN=100-pct-ENDPOINTS;
- const gameName=d.game==="ttt"?"⭕ Tic Tac Toe":"🐍 Ular Tangga";
+ const gameName=d.game==="ttt"?"⭕ Tic Tac Toe":d.game==="hangman"?"🔤 Tebak Kata":"🐍 Ular Tangga";
  const summary=`${gameName}${d.game==="snake"?` • ${pct}% kotak soal & tantangan`:""}${d.adult?" • 🔥 21+":""}${d.pair&&d.adult?" • 💞 pasangan":""}`;
  const settingsHtml=host
   ?`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3><span class="muted small">Bisa diubah sebelum game dimulai</span></div>
    <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option></select></label>
-   <label class="field">Jenis game<select id="setGame"><option value="snake" ${d.game==="snake"?"selected":""}>🐍 Ular Tangga</option><option value="ttt" ${d.game==="ttt"?"selected":""}>⭕ Tic Tac Toe</option></select></label>
+   <label class="field">Jenis game<select id="setGame"><option value="snake" ${d.game==="snake"?"selected":""}>🐍 Ular Tangga</option><option value="ttt" ${d.game==="ttt"?"selected":""}>⭕ Tic Tac Toe</option><option value="hangman" ${d.game==="hangman"?"selected":""}>🔤 Tebak Kata</option></select></label>
    <label class="check"><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
    <label class="check"><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
    ${d.game==="snake"?`<div class="pct-box"><label class="field">Kotak soal & tantangan: <b id="pctLabel">${pct}%</b><input type="range" id="setPct" min="${PCT_MIN}" max="${PCT_MAX}" step="1" value="${pct}"></label>
@@ -344,7 +346,7 @@ async function joinCommon(created){
  if(rerr)return alert(rerr.message);
  state=rd.state;adult=rd.adult_mode;gameType=rd.game;
  await loadPlayers();
- if(players.length>=(gameType==="ttt"?2:4)&&!players.some(p=>p.id===me.id))return alert("Room penuh.");
+ if(players.length>=(MAX_PLAYERS[gameType]||4)&&!players.some(p=>p.id===me.id))return alert("Room penuh.");
  if(!players.some(p=>p.id===me.id)){
   const {error}=await sb.from("room_players").insert({room_code:room,player_id:me.id,nickname:me.nick,character:me.character});
   if(error)return alert(error.message);
@@ -381,7 +383,8 @@ $("start").onclick=async()=>{
  state.log="Game dimulai! Semoga seru 🎉";state.game=gameType;
  if(gameType==="snake")state.layout=genLayout(state.settings?.eventPct??DEFAULT_PCT);
  if(gameType==="snake"){state.positions={};players.forEach(p=>state.positions[p.id]=0);state.turn=0;}
- else{state.ttt=Array(9).fill("");state.tttTurn=0;state.tttMarks={};}
+ else if(gameType==="ttt"){state.ttt=Array(9).fill("");state.tttTurn=0;state.tttMarks={};}
+ else{newHangman({});}
  initSessionDecks();await saveState();render();
 };
 function applyTheme(t){document.body.dataset.theme=t||"cerah"}
@@ -397,6 +400,7 @@ function render(){
  $("stop").classList.toggle("hidden",!(host&&state.started));
  if(!playing)renderLobby();
  else if(gameType==="snake")renderSnake();
+ else if(gameType==="hangman")renderHangman();
  else renderTTT();
  syncModals();
 }
@@ -406,10 +410,76 @@ async function stopGame(){
  if(!state.started)return;
  if(!confirm("Hentikan permainan dan kembali ke menu room? Posisi dan kartu akan direset."))return;
  state.started=false;state.activeCard=null;state.announce=null;state.winner=null;state.winningLine=[];state.tttResult=null;
- state.positions={};state.turn=0;state.tttTurn=0;state.ttt=Array(9).fill("");state.tttMarks={};state.dice=null;state.layout=null;
+ state.positions={};state.turn=0;state.tttTurn=0;state.ttt=Array(9).fill("");state.tttMarks={};state.dice=null;state.layout=null;state.hm=null;
  state.log="⏹ Game dihentikan host. Kembali ke menu room.";
  busy=false;answering=false;draft=null;
  await saveState();render();
+}
+
+// ===== Tebak Kata: giliran menebak huruf, nyawa bersama 6, poin per huruf benar =====
+function newHangman(scores){
+ const pick=BANK.words[Math.floor(Math.random()*BANK.words.length)];
+ const sc={};players.forEach(p=>sc[p.id]=(scores&&scores[p.id])||0);
+ state.hm={word:pick.w,hint:pick.h,guessed:[],lives:6,scores:sc,over:false,result:null,round:((state.hm?.round)||0)+1};
+ state.turn=0;state.started=true;
+}
+async function guessLetter(ch){
+ const hm=state.hm;
+ if(!hm||hm.over||answering||busy||currentTurnId()!==me?.id||hm.guessed.includes(ch))return;
+ answering=true;
+ try{
+  hm.guessed.push(ch);
+  const count=[...hm.word].filter(x=>x===ch).length;
+  if(count){hm.scores[me.id]=(hm.scores[me.id]||0)+count;state.log=`✅ ${me.nick} menebak "${ch}" (+${count} poin)`;}
+  else{hm.lives--;state.log=`❌ ${me.nick} salah menebak "${ch}". Nyawa tersisa ${hm.lives}.`;}
+  const solved=[...hm.word].every(x=>hm.guessed.includes(x));
+  if(solved){hm.over=true;hm.result="win";state.log=`🏆 Kata "${hm.word}" terbongkar!`;}
+  else if(hm.lives<=0){hm.over=true;hm.result="lose";state.log=`💀 Nyawa habis. Kata yang benar: ${hm.word}.`;}
+  else state.turn=(state.turn+1)%players.length;
+  await saveState();
+ }finally{answering=false;render();}
+}
+async function skipHmTurn(){
+ if(!host||!state.hm||state.hm.over||answering)return;
+ answering=true;
+ try{state.turn=(state.turn+1)%players.length;state.log=`⏩ Host melewati giliran ${nickOf(currentTurnId())}.`;await saveState();}
+ finally{answering=false;render();}
+}
+async function nextHmRound(){
+ if(!host||!state.hm||!state.hm.over)return;
+ newHangman(state.hm.scores);
+ state.log="Ronde baru dimulai!";
+ await saveState();render();
+}
+function renderHangman(){
+ const hm=state.hm;
+ if(!hm){$("game").innerHTML="";return;}
+ const turn=playerById(currentTurnId());
+ const mine=!hm.over&&turn?.id===me.id;
+ const shown=[...hm.word].map(ch=>({ch:hm.guessed.includes(ch)||hm.over?ch:"",miss:hm.over&&!hm.guessed.includes(ch)}));
+ const word=shown.map(x=>`<span class="hm-slot ${x.ch?"open":""} ${x.miss?"reveal":""}">${x.ch}</span>`).join("");
+ const lives=Array.from({length:6},(_,i)=>`<i class="life ${i<hm.lives?"on":""}"></i>`).join("");
+ const keys="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(ch=>{
+  const used=hm.guessed.includes(ch);
+  return `<button type="button" class="key ${used?(hm.word.includes(ch)?"hit":"miss"):""}" data-ch="${ch}" ${used||!mine?"disabled":""}>${ch}</button>`;
+ }).join("");
+ const scores=players.map(p=>`<div class="score ${p.id===turn?.id&&!hm.over?"turn":""}"><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>${hm.scores[p.id]||0} poin</small></div>`).join("");
+ const status=hm.over?(hm.result==="win"?"🏆 Kata terbongkar!":"💀 Nyawa habis"):(mine?"Giliranmu: pilih satu huruf.":`Menunggu ${escapeHtml(turn?.nick||"")} menebak.`);
+ $("game").innerHTML=`
+  <div class="turnbar"><div><span class="eyebrow">RONDE ${hm.round||1}</span><h3>${escapeHtml(turn?.character||"")} ${escapeHtml(hm.over?"Ronde selesai":turn?.nick||"")}</h3></div>
+  <div class="legend"><span>💡 ${escapeHtml(hm.hint)}</span></div></div>
+  <div class="hm-word">${word}</div>
+  <div class="hm-meta"><div class="hm-lives" title="Nyawa bersama">${lives}</div><span class="hm-status">${status}</span></div>
+  <div class="keyboard">${keys}</div>
+  <div class="log">${escapeHtml(state.log||"")}</div>
+  <div class="row hm-actions">
+   ${hm.over&&host?`<button id="nexthm" type="button">▶ Ronde berikutnya</button>`:""}
+   ${!hm.over&&host&&turn&&turn.id!==me.id?`<button id="hmskip" class="secondary force-skip" type="button">⏩ Host: lewati giliran</button>`:""}
+  </div>
+  <div class="scores">${scores}</div>`;
+ document.querySelectorAll(".key").forEach(b=>b.onclick=()=>guessLetter(b.dataset.ch));
+ if($("nexthm"))$("nexthm").onclick=nextHmRound;
+ if($("hmskip"))$("hmskip").onclick=skipHmTurn;
 }
 
 // ===== Ular Tangga =====

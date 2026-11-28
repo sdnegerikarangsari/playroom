@@ -8,6 +8,10 @@
 
 Catatan: browser memblokir suara sampai pengguna berinteraksi dengan halaman sekali (klik/sentuh).
 
+## Update 11
+- **Game baru: Tebak Kata** (2–6 pemain). Pemain bergiliran menebak huruf dari kata Indonesia dengan petunjuk. Nyawa dipakai bersama (6). Setiap huruf benar memberi poin sesuai jumlah kemunculannya. Kata yang terbongkar atau nyawa yang habis mengakhiri ronde, dan host bisa lanjut ke ronde berikutnya dengan skor yang tetap tersimpan.
+- **Wajib menjalankan `update_hangman.sql`** di Supabase SQL Editor sekali, agar tabel `rooms` menerima game baru ini.
+
 ## Update 10
 - **Pemilih karakter** diperbaiki: ubin berukuran seragam dan area scroll yang jelas di desktop maupun HP.
 - **Tema tampilan** dapat dipilih host di pengaturan room: Cerah, Senja (hangat), atau Malam (gelap). Tema berlaku untuk semua pemain di room.

@@ -267,3 +267,23 @@ body[data-theme="malam"] .qcard.challenge,body[data-theme="malam"] .challenge-ca
 body[data-theme="malam"] .option{background:var(--soft)}
 body[data-theme="malam"] .board,body[data-theme="malam"] .ttt{background:#0b1020}
 body[data-theme="malam"] .cell{background:#fff}
+
+/* ===== Tebak Kata ===== */
+.hm-word{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.hm-slot{min-width:34px;height:46px;padding:0 6px;display:grid;place-items:center;font-size:1.5rem;font-weight:900;color:var(--ink);border-bottom:3px solid var(--brand);background:var(--card);border-radius:10px 10px 4px 4px}
+.hm-slot.open{color:var(--brand2)}
+.hm-slot.reveal{color:var(--pink);border-bottom-color:var(--pink)}
+.hm-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.hm-lives{display:flex;gap:6px}
+.life{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--line)}
+.life.on{background:var(--pink)}
+.hm-status{font-weight:800;font-size:.9rem}
+.keyboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:6px 0 12px}
+.key{padding:0;height:42px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:900;font-size:1rem;box-shadow:none}
+.key:hover:not(:disabled){background:var(--soft);transform:none;filter:none;border-color:var(--brand)}
+.key:disabled{opacity:1;cursor:default;transform:none;filter:none}
+.key.hit{background:#dcfce7;border-color:#86efac;color:#166534}
+.key.miss{background:#fde8ec;border-color:#f9b9c7;color:#9f1239;text-decoration:line-through}
+.hm-actions{margin:4px 0 6px}
+.hm-actions:empty{display:none}
+@media(max-width:600px){.keyboard{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}.key{height:38px;font-size:.92rem}.hm-slot{min-width:28px;height:40px;font-size:1.25rem}}
