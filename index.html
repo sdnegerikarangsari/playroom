@@ -1,20 +1,130 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLAYROOM — Multiplayer</title><link rel="stylesheet" href="style.css"></head>
-<body><div id="app"><header><div class="brand"><span class="brandicon">🎮</span> PLAYROOM</div><div id="connection" class="connection">Belum terhubung</div></header>
-<main>
-<section id="home" class="panel home"><div class="hero"><span class="eyebrow">MULTIPLAYER • PARTY GAME</span><h1>Play together.<br><span>Have fun.</span></h1><p>Ruang bermain online untuk teman-teman.</p></div>
-<label>Nickname <input id="nickname" maxlength="18" placeholder="Nama pemain"></label>
-<label>Pilih karakter pion</label><div id="characterPicker" class="character-picker"></div>
-<div class="row room-actions"><button id="create">✨ Buat Room</button><input id="roomcode" maxlength="8" placeholder="Kode room"><button id="join">Gabung</button></div>
-<div class="games"><article><div class="gameicon">🐍</div><h2>Ular Tangga</h2><p>2–4 pemain • 66% kotak soal &amp; tantangan • giliran bergantian</p></article><article><div class="gameicon">⭕</div><h2>Tic Tac Toe</h2><p>2 pemain • jawab soal dulu sebelum memasang X/O</p></article></div>
-<label class="check"><input type="checkbox" id="adultmode"> <span><b>Aktifkan mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
-<label class="check"><input type="checkbox" id="pairmode"> <span><b>Mode tantangan pasangan 21+</b><small>Gunakan untuk pasangan dewasa yang sama-sama setuju; hanya aktif jika mode 21+ diaktifkan.</small></span></label>
-<label>Simbol pilihan Tic Tac Toe <select id="symbolChoice"><option value="X">X (emas)</option><option value="O">O (pink)</option></select></label>
-<label>Game <select id="gameselect"><option value="snake">🐍 Ular Tangga</option><option value="ttt">⭕ Tic Tac Toe</option></select></label>
-</section>
-<section id="room" class="panel hidden"><div class="row between"><div><span class="eyebrow">ROOM PARTY</span><h2>Room <span id="codeDisplay" class="roomcode"></span></h2></div><button id="leave" class="secondary">Keluar</button></div>
-<div id="players" class="players"></div><div class="row roomcontrols"><button id="start">Mulai game</button><button id="copy" class="secondary">Salin undangan</button></div><div id="game"></div><div id="status"></div></section>
-</main><div id="modal" class="modal hidden"><div class="modalbox"><button id="modalclose" class="secondary close">×</button><h2 id="modtitle"></h2><div id="modbody"></div></div></div>
-<footer>PLAYROOM • Main dengan nyaman, saling menghormati, dan semua tantangan boleh dilewati.</footer></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="questions.js"></script><script src="app.js"></script></body></html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6366f1">
+<meta name="description" content="PLAYROOM — ruang bermain multiplayer: Ular Tangga dan Tic Tac Toe dengan soal dan tantangan.">
+<title>PLAYROOM • Multiplayer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236366f1'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="brandicon">🎲</span><span class="brandtext">PLAYROOM</span></div>
+    <div class="topright">
+      <button id="sfx" class="icon-btn secondary" type="button" title="Suara">🔊</button>
+      <div id="connection" class="connection">Belum terhubung</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- BERANDA -->
+    <section id="home" class="home">
+      <div class="hero">
+        <span class="eyebrow">MULTIPLAYER • PARTY GAME</span>
+        <h1>Main bareng,<br><span>seru bersama.</span></h1>
+        <p>Buat room, ajak teman, lalu pilih permainanmu.</p>
+      </div>
+
+      <div class="home-grid">
+        <div class="card">
+          <h3 class="card-title">1. Profil kamu</h3>
+          <label class="field">Nama
+            <input id="nickname" maxlength="18" placeholder="Nama pemain">
+          </label>
+          <div class="field-label">Karakter pion</div>
+          <div id="characterPicker" class="character-picker"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">2. Buat atau gabung room</h3>
+          <div class="room-actions">
+            <button id="create" type="button">✨ Buat room baru</button>
+            <div class="join-row">
+              <input id="roomcode" maxlength="8" placeholder="Kode room">
+              <button id="join" class="secondary" type="button">Gabung</button>
+            </div>
+          </div>
+
+          <h3 class="card-title">3. Pengaturan awal</h3>
+          <label class="field">Jenis game
+            <select id="gameselect">
+              <option value="snake">🐍 Ular Tangga</option>
+              <option value="ttt">⭕ Tic Tac Toe</option>
+            </select>
+          </label>
+          <label class="field">Simbol Tic Tac Toe (untuk kamu)
+            <select id="symbolChoice">
+              <option value="X">X (emas)</option>
+              <option value="O">O (pink)</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="adultmode">
+            <span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="pairmode">
+            <span><b>Mode pasangan 21+</b><small>Untuk pasangan dewasa yang sama-sama setuju. Hanya aktif jika mode 21+ menyala.</small></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="games">
+        <article>
+          <div class="gameicon">🐍</div>
+          <h2>Ular Tangga</h2>
+          <p>2–4 pemain • soal, tantangan, tangga & ular</p>
+        </article>
+        <article>
+          <div class="gameicon">⭕</div>
+          <h2>Tic Tac Toe</h2>
+          <p>2 pemain • jawab soal dulu sebelum memasang X/O</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ROOM -->
+    <section id="room" class="room hidden">
+      <div class="room-head">
+        <div>
+          <span class="eyebrow">ROOM</span>
+          <h2>Kode <span id="codeDisplay" class="roomcode"></span></h2>
+        </div>
+        <div class="room-head-actions">
+          <button id="copy" class="secondary" type="button">🔗 Salin undangan</button>
+          <button id="leave" class="secondary" type="button">🚪 Keluar</button>
+        </div>
+      </div>
+
+      <div id="players" class="players"></div>
+
+      <div class="room-controls">
+        <button id="start" type="button">▶ Mulai game</button>
+        <button id="stop" class="danger hidden" type="button">🛑 Hentikan & kembali ke menu room</button>
+      </div>
+
+      <div id="game"></div>
+      <div id="status"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modalbox">
+      <button id="modalclose" class="secondary close" type="button" aria-label="Tutup">×</button>
+      <h2 id="modtitle"></h2>
+      <div id="modbody"></div>
+    </div>
+  </div>
+
+  <footer>PLAYROOM • Main dengan nyaman, saling menghormati, dan semua tantangan boleh dilewati.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

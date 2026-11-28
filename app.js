@@ -2,11 +2,56 @@
 const SUPABASE_URL="https://kbctgifiumfjzaoefyqd.supabase.co", SUPABASE_ANON_KEY="sb_publishable_PCnqYdqfmWSurwe0VL4CpA_OSsiCdbd";
 const configured=!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("PASTE_");
 const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-let draft=null;
+let draft=null,lastLog=null;
 let room=null,me=null,channel=null,players=[],state=null,adult=false,gameType="snake",host=false,selectedChar="🐸",busy=false,answering=false,shownCardId=null,shownAnnounceId=null;
 const CHARS=["🐸","🐼","🦊","🐵","🐰","🐲","🐥","🐙","🐯","🦁","🐨","🐻","🐻‍❄️","🐮","🐷","🐭","🐹","🐱","🐶","🐺","🦝","🦄","🐴","🦓","🦒","🦔","🐢","🐍","🦎","🐊","🦖","🦕","🐳","🐬","🦈","🐠","🐡","🦀","🦞","🦋","🐝","🐞","🦉","🦅","🦜","🦩","🦚","🐧","🐤","🦢","🦭","🐘","🦛","🦏","🦘","🦥","🦦","🦫","🐿️","🌵","🍄","🌈","⭐","🌙","🔥","⚡","🎮","👾","🤖","👻","💀","🎃","😎","🥷","🧙","🧛","🧟","🦸","🦹","🧑‍🚀","🧑‍🎤","🧑‍🎨","🧑‍🍳","🧑‍🔬","🧑‍💻","🧑‍🚒","🧑‍🎓","🧑‍⚖️","🧑‍🌾","🧑‍🏫","🧑‍🔧","🧑‍🚴","🧑‍🎮","👑","💎","🎯","🚀","🏆","🧸","🍀","🌻","🍉","🍓","🍒","🥑","🧋","🍕","🍩","🧁","🎵","🎸","🎧","📚","🛸","🏹","🦾","🧿","🪄","💫","🪷","🦜","🪼","🐾","🦇","🪻","🪸"];
 CHARS.push(..."🐉 🐈‍⬛ 🦤 🦣 🦆 🦃 🐓 🐣 🦗 🪳 🕷️ 🦂 🐌 🪱 🦟 🪰 🪲 🦐 🦑 🦪 🪇 🪁 🎲 🧩 🎭 🎨 🎹 🎤 🎻 🎺 🥁 🪘 🎙️ 📷 💡 🪐 ☄️ 🌟 🌤️ 🌊 ❄️ ☃️ 🌪️ 🌱 🌳 🌴 🌾 🌷 🌹 🌸 🌼 🪴 🧃 🍿 🍔 🌮 🍟 🍜 🍣 🍰 🍪 🍫 🍦 🥤 🧉 🍵 🥨 🧀 🥞 🧇 🍯 🫐 🥝 🍍 🥥 🥭 🍋 🍑 🍌 🍇 🥕 🌽 🥦 🍆 🫑 🥔 🧄 🧅 🧊 🛹 🚲 🛵 🚗 🚕 🚙 🚌 🚎 🚓 🚑 🚒 🚜 🚂 🚁 ✈️ 🚤 ⛵ 🚢 🗼 🏰 🏯 🏟️ 🎡 🎢 🏖️ 🏕️ ⛺ 🏔️ 🌋 🏝️ 🏜️ 🏠 🏢 🏫 🏥 🏪 🏭 🗽 🗿 🎪 🎠 🎟️ 🪅 🪩 🪆 🧵 🧶 🪡 🧢 👒 🎩 🪖 ⛑️ 🦺 🥽 🕶️ 👓 🧤 🧣 🧥 👗 👘 🥻 🩱 🩳 👔 👕 👚 👟 🥾 🛼 🩰 🧑‍🦽 🧑‍🦼 🧑‍🦯 🧑‍🍼 🧑‍🦳 🧑‍🦱 🧑‍🦰 🧑‍🦲 🧑‍🦻 🧑‍⚕️ 🧑‍✈️ 🧑‍🏭 🧑‍💼 🧑‍🏋️ 🧑‍🤸 🧑‍🏄 🧑‍🧗 🧑‍⛷️ 🧑‍🎿 🧑‍🤿 🧑‍🚣 🧑‍🛼 🧑‍🏌️ 🧑‍🎾 🧑‍🏀 🧑‍⚽ 🧑‍🏈 🧑‍🏉 🧑‍🎳 🧑‍🎬 🧑‍🎼 🧑‍🎧 🧑‍📷 🧑‍📚 🧑‍💡 🧑‍🔮 🧑‍🪄 🧑‍🧿 🧑‍🐉 🧑‍🦋 🧑‍🐾 🧑‍🌈 🧑‍🔥 🧑‍⚡ 🧑‍🌙 🧑‍⭐ 🧑‍💎 🧑‍🏆".split(" "));
 const $=id=>document.getElementById(id),delay=ms=>new Promise(r=>setTimeout(r,ms));
+// ===== Efek suara (Web Audio, disintesis langsung; tidak perlu file audio) =====
+const SFX=(()=>{
+ let ctx=null,on=localStorage.getItem("playroom-sfx")!=="off";
+ const AC=window.AudioContext||window.webkitAudioContext;
+ function audio(){if(!AC)return null;if(!ctx)ctx=new AC();if(ctx.state==="suspended")ctx.resume();return ctx}
+ function tone(freq,at,dur,type,vol,slideTo){
+  const c=audio();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.05);
+ }
+ function noise(at,dur,vol){
+  const c=audio();if(!c)return;const t=c.currentTime+at,len=Math.floor(c.sampleRate*dur),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=buf;f.type="bandpass";f.frequency.value=1800;g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(c.destination);src.start(t);
+ }
+ const SOUNDS={
+  click:()=>tone(880,0,.05,"triangle",.05),
+  tick:()=>tone(620,0,.035,"square",.03),
+  roll:()=>{for(let i=0;i<7;i++)noise(i*.085,.07,.18)},
+  ding:()=>{tone(784,0,.28,"sine",.18);tone(1175,.09,.4,"sine",.14)},
+  correct:()=>[523,659,784].forEach((f,i)=>tone(f,i*.09,.25,"triangle",.16)),
+  wrong:()=>{tone(320,0,.22,"sawtooth",.07,190);tone(200,.18,.3,"sawtooth",.07,130)},
+  ladder:()=>[392,494,587,784].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.16)),
+  snake:()=>tone(560,0,.7,"sawtooth",.07,120),
+  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.32,"triangle",.18)),
+  draw:()=>{tone(440,0,.3,"sine",.14);tone(440,.25,.3,"sine",.12)}
+ };
+ return{
+  on:()=>on,
+  unlock(){audio()},
+  toggle(){on=!on;localStorage.setItem("playroom-sfx",on?"on":"off");return on},
+  play(name){if(!on||!SOUNDS[name])return;try{SOUNDS[name]()}catch(e){}}
+ };
+})();
+function soundForLog(l){
+ if(l.startsWith("🎲"))SFX.play("roll");
+ else if(l.startsWith("✅"))SFX.play("correct");
+ else if(l.startsWith("❌"))SFX.play("wrong");
+ else if(l.startsWith("🏆"))SFX.play("win");
+ else if(l.startsWith("🔄"))SFX.play("tick");
+}
+function syncSfxBtn(){const b=$("sfx");if(b)b.textContent=SFX.on()?"🔊":"🔇"}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const DICE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const LETTERS=["A","B","C","D"];
@@ -108,11 +153,12 @@ function bindCard(root){
 // Sinkronkan modal ke semua pemain: kartu baru / pengumuman tampil sekali per id.
 function syncModals(){
  const c=state?.activeCard;
- if(c){if(c.id!==shownCardId){shownCardId=c.id;modal(cardTitle(c),cardHtml(c));bindCard($("modbody"));}return;}
+ if(c){if(c.id!==shownCardId){shownCardId=c.id;SFX.play("ding");modal(cardTitle(c),cardHtml(c));bindCard($("modbody"));}return;}
  if(shownCardId){shownCardId=null;closeModal();}
  const a=state?.announce;
  if(a&&a.id!==shownAnnounceId){
   shownAnnounceId=a.id;
+  if(a.emoji==="🪜")SFX.play("ladder");else if(a.emoji==="🐍")SFX.play("snake");else if(a.emoji==="🤝")SFX.play("draw");
   modal(a.title,`<div class="result-pop"><div class="result-emoji">${escapeHtml(a.emoji||"🎉")}</div><p>${escapeHtml(a.body)}</p><button id="annClose" type="button">Lanjut</button></div>`);
   $("annClose").onclick=closeModal;
  }
@@ -208,19 +254,19 @@ function renderLobby(){
  const summary=`${gameName}${d.game==="snake"?` • ${pct}% kotak soal & tantangan`:""}${d.adult?" • 🔥 21+":""}${d.pair&&d.adult?" • 💞 pasangan":""}`;
  const settingsHtml=host
   ?`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3><span class="muted small">Bisa diubah sebelum game dimulai</span></div>
-   <label>Jenis game<select id="setGame"><option value="snake" ${d.game==="snake"?"selected":""}>🐍 Ular Tangga</option><option value="ttt" ${d.game==="ttt"?"selected":""}>⭕ Tic Tac Toe</option></select></label>
+   <label class="field">Jenis game<select id="setGame"><option value="snake" ${d.game==="snake"?"selected":""}>🐍 Ular Tangga</option><option value="ttt" ${d.game==="ttt"?"selected":""}>⭕ Tic Tac Toe</option></select></label>
    <label class="check"><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
    <label class="check"><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
-   ${d.game==="snake"?`<div class="pct-box"><label>Kotak soal & tantangan: <b id="pctLabel">${pct}%</b><input type="range" id="setPct" min="${PCT_MIN}" max="${PCT_MAX}" step="1" value="${pct}"></label>
+   ${d.game==="snake"?`<div class="pct-box"><label class="field">Kotak soal & tantangan: <b id="pctLabel">${pct}%</b><input type="range" id="setPct" min="${PCT_MIN}" max="${PCT_MAX}" step="1" value="${pct}"></label>
     <div class="layout-preview"><span>🧠 ${quizN} soal</span><span>🎯 ${chalN} tantangan</span><span>🪜🐍 ${ENDPOINTS} tangga/ular</span><span>⬜ ${plainN} biasa</span></div></div>`:""}
-   ${d.game==="ttt"?`<label>Simbol host<select id="setSym"><option value="X" ${d.sym==="X"?"selected":""}>X (emas)</option><option value="O" ${d.sym==="O"?"selected":""}>O (pink)</option></select></label>`:""}
+   ${d.game==="ttt"?`<label class="field">Simbol host<select id="setSym"><option value="X" ${d.sym==="X"?"selected":""}>X (emas)</option><option value="O" ${d.sym==="O"?"selected":""}>O (pink)</option></select></label>`:""}
    <button id="saveSettings" type="button">💾 Terapkan pengaturan</button></div>`
   :`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3></div><p class="summary">${escapeHtml(summary)}</p></div>`;
  $("game").innerHTML=`${winner?`<div class="winner-banner">🏆 ${escapeHtml(winner)} menang! Host bisa mengubah pengaturan lalu mulai ronde baru.</div>`:""}
  ${settingsHtml}
  <div class="lobby-edit"><h3>✏️ Profil & kesiapan</h3>
-  <label>Nama pemain<input id="lobbyNick" maxlength="18" value="${escapeHtml(prevNick??me.nick)}"></label>
-  <label>Karakter pion</label>
+  <label class="field">Nama pemain<input id="lobbyNick" maxlength="18" value="${escapeHtml(prevNick??me.nick)}"></label>
+  <div class="field-label">Karakter pion</div>
   <div class="character-tools"><input id="lobbyCharSearch" placeholder="Cari emoji / karakter…"><button id="lobbyRandom" class="secondary" type="button">🎲 Acak</button></div>
   <div id="lobbyCharacterPicker" class="character-grid"></div>
   <div class="row lobby-buttons"><button id="saveProfile" type="button">💾 Simpan profil</button><button id="readyToggle" type="button" class="${ready?"ready-on":"secondary"}">${ready?"✅ Saya siap":"🙋 Tandai siap"}</button></div>
@@ -302,15 +348,20 @@ async function joinCommon(created){
   await saveState();
  }
  show("room");$("codeDisplay").textContent=room;$("connection").textContent="🟢 Online • "+room;
- subscribe();render();
+ lastLog=null;subscribe();render();
 }
 async function saveState(){const {error}=await sb.from("rooms").update({state}).eq("code",room);if(error)alert(error.message)}
 $("create").onclick=createRoom;$("join").onclick=joinRoom;
+$("stop").onclick=stopGame;
+$("sfx").onclick=()=>{SFX.toggle();syncSfxBtn();SFX.play("click");};
+syncSfxBtn();
+document.addEventListener("pointerdown",()=>SFX.unlock(),{once:true});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"))SFX.play("click")});
 $("copy").onclick=()=>{const url=location.href.split("?")[0]+"?room="+room;navigator.clipboard.writeText(url).then(()=>alert("Link undangan disalin: "+url));};
 $("leave").onclick=async()=>{
  if(channel)await sb.removeChannel(channel);
  if(me&&room)await sb.from("room_players").delete().eq("room_code",room).eq("player_id",me.id);
- room=null;me=null;players=[];state=null;channel=null;shownCardId=null;shownAnnounceId=null;closeModal();show("home");$("connection").textContent="Keluar dari room";
+ room=null;me=null;players=[];state=null;channel=null;shownCardId=null;shownAnnounceId=null;lastLog=null;closeModal();show("home");$("connection").textContent="Keluar dari room";
 };
 $("start").onclick=async()=>{
  if(!host)return alert("Host yang memulai game.");
@@ -327,14 +378,27 @@ $("start").onclick=async()=>{
 function render(){
  if(!room||!state||!me)return;
  gameType=state.game||gameType;
+ if(state.log!==lastLog){if(lastLog!==null&&state.log)soundForLog(state.log);lastLog=state.log;}
  updatePlayers();
  const playing=state.started||(gameType==="ttt"&&!!state.tttResult);
  $("start").disabled=!host||state.started;
- $("start").textContent=state.started?"Game berlangsung":"Mulai game";
+ $("start").textContent=state.started?"Game berlangsung":"▶ Mulai game";
+ $("stop").classList.toggle("hidden",!(host&&state.started));
  if(!playing)renderLobby();
  else if(gameType==="snake")renderSnake();
  else renderTTT();
  syncModals();
+}
+
+async function stopGame(){
+ if(!host)return alert("Hanya host yang bisa menghentikan game.");
+ if(!state.started)return;
+ if(!confirm("Hentikan permainan dan kembali ke menu room? Posisi dan kartu akan direset."))return;
+ state.started=false;state.activeCard=null;state.announce=null;state.winner=null;state.winningLine=[];state.tttResult=null;
+ state.positions={};state.turn=0;state.tttTurn=0;state.ttt=Array(9).fill("");state.layout=null;
+ state.log="⏹ Game dihentikan host. Kembali ke menu room.";
+ busy=false;answering=false;draft=null;
+ await saveState();render();
 }
 
 // ===== Ular Tangga =====
@@ -367,7 +431,7 @@ async function walk(from,to){
  if(from===to)return;
  const step=to>from?1:-1;
  for(let s=from+step;;s+=step){
-  state.positions[me.id]=s;await saveState();renderSnake();await delay(200);
+  state.positions[me.id]=s;SFX.play("tick");await saveState();renderSnake();await delay(200);
   if(s===to)break;
  }
 }

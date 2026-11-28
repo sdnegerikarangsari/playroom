@@ -1,4 +1,18 @@
-# PLAYROOM Multiplayer — Update 6
+# PLAYROOM Multiplayer — Update 7
+
+## Pembaruan utama
+- **Tampilan dikreasikan ulang**: skala huruf dan ukuran elemen dibuat konsisten, papan permainan tidak lagi terlalu besar, dan pemilih karakter berupa ubin yang jelas di desktop maupun HP.
+- **Ikon web (favicon)** berupa dadu di tab browser, plus ikon untuk layar utama HP.
+- **Hentikan game**: tombol 🛑 di layar room (khusus host) menghentikan permainan dan mengembalikan semua pemain ke menu room. Posisi dan kartu direset; layout papan dibuat ulang saat game dimulai lagi.
+- **Efek suara**: dadu, langkah pion, jawaban benar/salah, kartu soal/tantangan, tangga, ular, menang, dan seri. Suara dibuat langsung di browser (tanpa file audio). Tombol 🔊/🔇 di pojok kanan atas untuk mematikan suara; pilihan disimpan di browser.
+
+Catatan: browser memblokir suara sampai pengguna berinteraksi dengan halaman sekali (klik/sentuh).
+
+## Update 8
+- Tantangan 21+ dibuat lebih sensual dan romantis, tetap tidak eksplisit dan selalu sukarela.
+- Mode pasangan 21+ kini juga berisi tantangan khusus pasangan LDR (video call, voice note, pesan). Kartu LDR diberi awalan "LDR:".
+
+## Sebelumnya (Update 6)
 
 ## Pembaruan utama
 - **Persentase kotak soal & tantangan bisa diatur host** (30–70%, default 65%) dari menu pengaturan room. Sisa kotak dibagi: 28 kotak tangga/ular tetap, sisanya kotak biasa. Soal dan tantangan dibagi rata.
