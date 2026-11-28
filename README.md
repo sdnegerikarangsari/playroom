@@ -8,6 +8,10 @@
 
 Catatan: browser memblokir suara sampai pengguna berinteraksi dengan halaman sekali (klik/sentuh).
 
+## Update 10
+- **Pemilih karakter** diperbaiki: ubin berukuran seragam dan area scroll yang jelas di desktop maupun HP.
+- **Tema tampilan** dapat dipilih host di pengaturan room: Cerah, Senja (hangat), atau Malam (gelap). Tema berlaku untuk semua pemain di room.
+
 ## Update 9
 - **Tampilan dirapikan** untuk desktop dan HP: kartu pemain, papan (nomor, ikon, dan pion tidak lagi saling menimpa), kartu soal, dan Tic Tac Toe memakai gaya yang sama.
 - **Dadu** kini menampilkan hasil lemparan sampai pion selesai bergerak. Hasilnya ikut tersimpan di room sehingga semua pemain melihat angka yang sama. Dadu digambar dengan CSS.

@@ -221,12 +221,12 @@ function genLayout(pct){
  throw new Error("Layout papan gagal dibuat");
 }
 function settingsNow(){
- return{game:state.game||gameType,adult:!!adult,pair:state.challengeMode==="pairs",
+ return{theme:state.theme||"cerah",game:state.game||gameType,adult:!!adult,pair:state.challengeMode==="pairs",
   pct:state.settings?.eventPct??DEFAULT_PCT,sym:state.symbols?.[me.id]||"X"};
 }
 function collectDraft(){
  if(!host||!$("setGame"))return;
- draft={game:$("setGame").value,adult:$("setAdult").checked,pair:$("setPair").checked,
+ draft={theme:$("setTheme")?.value||draft?.theme||"cerah",game:$("setGame").value,adult:$("setAdult").checked,pair:$("setPair").checked,
   pct:+($("setPct")?.value)||draft?.pct||DEFAULT_PCT,sym:$("setSym")?.value||draft?.sym||"X"};
 }
 async function saveSettings(){
@@ -236,6 +236,7 @@ async function saveSettings(){
  if(game==="ttt"&&players.length>2)return alert(`Tic Tac Toe hanya untuk 2 pemain, room ini berisi ${players.length} pemain.`);
  if(game==="snake"&&players.length>4)return alert("Ular Tangga maksimal 4 pemain.");
  state.game=game;
+ state.theme=d.theme||"cerah";
  state.challengeMode=pairOn?"pairs":"general";
  state.settings={...(state.settings||{}),eventPct:pct};
  if(game==="ttt"){
@@ -260,6 +261,7 @@ function renderLobby(){
  const summary=`${gameName}${d.game==="snake"?` • ${pct}% kotak soal & tantangan`:""}${d.adult?" • 🔥 21+":""}${d.pair&&d.adult?" • 💞 pasangan":""}`;
  const settingsHtml=host
   ?`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3><span class="muted small">Bisa diubah sebelum game dimulai</span></div>
+   <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option></select></label>
    <label class="field">Jenis game<select id="setGame"><option value="snake" ${d.game==="snake"?"selected":""}>🐍 Ular Tangga</option><option value="ttt" ${d.game==="ttt"?"selected":""}>⭕ Tic Tac Toe</option></select></label>
    <label class="check"><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
    <label class="check"><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
@@ -280,6 +282,7 @@ function renderLobby(){
  <div class="waiting"><p>${host?"Anda host — mulai saat pemain siap.":"Menunggu host memulai game."}</p><p><b>${readyCount}/${players.length}</b> pemain siap</p></div>`;
  if(host){
   $("setGame").onchange=()=>{collectDraft();render();};
+  $("setTheme").onchange=()=>{collectDraft();applyTheme(draft.theme);};
   $("setAdult").onchange=()=>{collectDraft();if(!draft.adult)draft.pair=false;render();};
   $("setPair").onchange=collectDraft;
   if($("setPct"))$("setPct").oninput=()=>{$("pctLabel").textContent=$("setPct").value+"%";collectDraft();};
@@ -381,8 +384,10 @@ $("start").onclick=async()=>{
  else{state.ttt=Array(9).fill("");state.tttTurn=0;state.tttMarks={};}
  initSessionDecks();await saveState();render();
 };
+function applyTheme(t){document.body.dataset.theme=t||"cerah"}
 function render(){
  if(!room||!state||!me)return;
+ applyTheme(state.theme);
  gameType=state.game||gameType;
  if(state.log!==lastLog){if(lastLog!==null&&state.log)soundForLog(state.log);lastLog=state.log;}
  updatePlayers();
