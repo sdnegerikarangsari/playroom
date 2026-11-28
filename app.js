@@ -51,7 +51,7 @@ const SFX=(()=>{
   draw:()=>{tone(440,0,.3,"sine",.14);tone(440,.25,.3,"sine",.12)}
  };
  return{
-  on:()=>on,
+  audio,on:()=>on,
   unlock(){audio()},
   toggle(){on=!on;localStorage.setItem("playroom-sfx",on?"on":"off");return on},
   play(name){if(!on||!SOUNDS[name])return;try{SOUNDS[name]()}catch(e){}}
@@ -64,6 +64,77 @@ function soundForLog(l){
  else if(l.startsWith("🏆"))SFX.play("win");
  else if(l.startsWith("🔄"))SFX.play("tick");
 }
+
+// ===== Themesong: musik latar prosedural per tema (tanpa file audio) =====
+const MUSIC=(()=>{
+ const KEY="playroom-music",hz=n=>440*Math.pow(2,(n-69)/12);
+ let on=localStorage.getItem(KEY)!=="off",vol=Math.min(1,Math.max(0,parseFloat(localStorage.getItem(KEY+"-vol")||"0.5")));
+ let ctx=null,bus=null,master=null,noiseBuf=null,timer=null,step=0,nextT=0,theme="cerah",want="cerah";
+ const CH=[[0,4,7],[0,3,7],[0,4,7,11],[0,3,7,10],[0,4,7,10]];
+ const T={
+  cerah:{bpm:112,pad:"triangle",arp:2,mel:30,drum:1,scale:[0,2,4,7,9],key:72,prog:[[48,0],[43,0],[45,1],[41,0]]},
+  senja:{bpm:90,pad:"sine",arp:2,mel:24,drum:1,scale:[0,2,4,7,9],key:72,prog:[[41,2],[43,4],[40,3],[45,3]]},
+  malam:{bpm:78,pad:"sine",arp:4,mel:20,drum:2,scale:[0,3,5,7,10],key:69,prog:[[45,3],[41,2],[48,2],[43,4]]},
+  sensual:{bpm:66,pad:"sine",arp:4,mel:16,drum:3,scale:[0,2,4,7,9],key:67,prog:[[50,3],[43,4],[48,2],[45,3]]}
+ };
+ function setup(){
+  ctx=SFX.audio();if(!ctx)return false;
+  if(!master){
+   master=ctx.createGain();master.gain.value=vol*.6;master.connect(ctx.destination);
+   bus=ctx.createGain();bus.connect(master);
+   const dl=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();
+   dl.delayTime.value=.36;fb.gain.value=.32;lp.type="lowpass";lp.frequency.value=2200;wet.gain.value=.35;
+   bus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master);
+   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.3,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  return true;
+ }
+ function tone(f,t,dur,type,v,atk){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.05);
+ }
+ function kick(t,v){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(master);o.start(t);o.stop(t+.25);}
+ function hiss(t,v,freq,dur){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;f.type="bandpass";f.frequency.value=freq;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);}
+ function sched(i,t){
+  const c=T[theme],spb=60/c.bpm,sd=spb/4,bar=Math.floor(i/16),s=i%16,[root,q]=c.prog[bar%4],iv=CH[q];
+  const sw=(c.drum===3&&s%2===1)?sd*.2:0;
+  if(s===0)iv.forEach(x=>tone(hz(root+12+x),t,spb*3.9,c.pad,.075,.35));
+  if(s===0||s===8)tone(hz(root),t,spb*1.7,"sine",.2,.02);
+  if(s%c.arp===0){const k=(s/c.arp+bar)%iv.length;tone(hz(root+24+iv[k]),t+sw,sd*c.arp*.95,"triangle",.06,.01);}
+  const r=((i*2654435761)>>>0)%100;
+  if(s%2===0&&r<c.mel){const sc=c.scale;tone(hz(c.key+sc[(r*7+bar)%sc.length]+(r%3===0?12:0)),t,sd*3.2,"sine",.09,.02);}
+  if(c.drum===1){if(s===0||s===8)kick(t,.3);if(s%4===2)hiss(t,.05,7000,.05);if(s===4||s===12)hiss(t,.07,1800,.12);}
+  else if(c.drum===2){if(s===0||s===10)kick(t,.26);if(s%2===0)hiss(t,.03,8000,.04);if(s===8)hiss(t,.06,2200,.1);}
+  else{if(s===0)kick(t,.16);if(s===4||s===12)hiss(t+sw,.04,5000,.18);}
+ }
+ function tick(){
+  if(!ctx)return;
+  if(nextT<ctx.currentTime-.5)nextT=ctx.currentTime+.05;
+  while(nextT<ctx.currentTime+.4){
+   if(step%16===0&&theme!==want){theme=want;}
+   sched(step,nextT);nextT+=60/T[theme].bpm/4;step=(step+1)%64;
+  }
+ }
+ function start(){
+  if(!on||timer||!setup())return;
+  if(ctx.state==="suspended")ctx.resume();
+  master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(vol*.6,ctx.currentTime,.3);
+  nextT=ctx.currentTime+.1;timer=setInterval(tick,40);
+ }
+ function stop(){if(timer){clearInterval(timer);timer=null}if(master)master.gain.setTargetAtTime(0,ctx.currentTime,.1);}
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){if(timer){clearInterval(timer);timer=null}}else start()});
+ return{
+  on:()=>on,vol:()=>vol,start,stop,
+  toggle(){on=!on;localStorage.setItem(KEY,on?"on":"off");on?start():stop();return on},
+  setVol(v){vol=Math.min(1,Math.max(0,v));localStorage.setItem(KEY+"-vol",String(vol));if(master)master.gain.setTargetAtTime(vol*.6,ctx.currentTime,.05)},
+  setTheme(t){if(!T[t])t="cerah";want=t;if(!timer)theme=t},
+  playing:()=>!!timer
+ };
+})();
+function syncMusicBtn(){const b=$("music");if(b){b.textContent="🎵";b.classList.toggle("off",!MUSIC.on());b.title=MUSIC.on()?"Matikan musik":"Nyalakan musik"}const v=$("musicVol");if(v)v.value=MUSIC.vol()}
 function syncSfxBtn(){const b=$("sfx");if(b)b.textContent=SFX.on()?"🔊":"🔇"}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const DICE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
@@ -279,7 +350,7 @@ async function saveSettings(){
  const {error}=await writeRoom({game,adult_mode:adultOn,state});
  if(error)return alert("Pengaturan gagal disimpan: "+error.message);
  gameType=game;adult=adultOn;draft=null;
- render();
+ render();return true;
 }
 function renderLobby(){
  const prevNick=$("lobbyNick")?.value;
@@ -396,8 +467,10 @@ async function saveState(){const {error}=await sb.from("rooms").update({state}).
 $("create").onclick=createRoom;$("join").onclick=joinRoom;
 $("stop").onclick=stopGame;
 $("sfx").onclick=()=>{SFX.toggle();syncSfxBtn();SFX.play("click");};
-syncSfxBtn();
-document.addEventListener("pointerdown",()=>SFX.unlock(),{once:true});
+syncSfxBtn();syncMusicBtn();
+$("music").onclick=()=>{SFX.unlock();MUSIC.toggle();syncMusicBtn();};
+$("musicVol").oninput=()=>{SFX.unlock();MUSIC.setVol(+$("musicVol").value);if(MUSIC.on()&&!MUSIC.playing())MUSIC.start();};
+document.addEventListener("pointerdown",()=>{SFX.unlock();MUSIC.start()},{once:true});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"))SFX.play("click")});
 $("copy").onclick=()=>{const url=location.href.split("?")[0]+"?room="+room;navigator.clipboard.writeText(url).then(()=>alert("Link undangan disalin: "+url));};
 $("leave").onclick=async()=>{
@@ -408,6 +481,7 @@ $("leave").onclick=async()=>{
 $("start").onclick=async()=>{
  if(!host)return alert("Host yang memulai game.");
  if(players.length<2)return alert("Minimal 2 pemain.");
+ if(draft){collectDraft();if(!await saveSettings())return;}
  const notReady=players.filter(p=>!state.ready?.[p.id]);
  if(notReady.length&&!confirm(`${notReady.length} pemain belum siap. Mulai tetap?`))return;
  state.started=true;state.ready={};state.winner=null;state.winningLine=[];state.tttResult=null;state.activeCard=null;state.announce=null;
@@ -421,7 +495,7 @@ $("start").onclick=async()=>{
  else if(gameType==="guess")newGuess({});
  initSessionDecks();await saveState();render();
 };
-function applyTheme(t){document.body.dataset.theme=t||"cerah"}
+function applyTheme(t){document.body.dataset.theme=t||"cerah";MUSIC.setTheme(t||"cerah")}
 function render(){
  if(!room||!state||!me)return;
  applyTheme(state.theme);
@@ -430,7 +504,7 @@ function render(){
  updatePlayers();
  const playing=state.started||(gameType==="ttt"&&!!state.tttResult);
  $("start").disabled=!host||state.started;
- $("start").textContent=state.started?"Game berlangsung":"▶ Mulai game";
+ {const G=GAME_BY[(host&&draft?.game)||gameType];$("start").textContent=state.started?"Game berlangsung":"▶ Mulai "+(G?G.name:"game");}
  $("stop").classList.toggle("hidden",!(host&&state.started));
  const RENDER={snake:renderSnake,hangman:renderHangman,c4:renderC4,memory:renderMemory,guess:renderGuess,ttt:renderTTT};
  if(!playing)renderLobby();else(RENDER[gameType]||renderTTT)();

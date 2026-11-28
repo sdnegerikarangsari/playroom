@@ -1,3 +1,10 @@
+# PLAYROOM Multiplayer — Update 13
+
+- **Themesong 🎵**: musik latar dibuat langsung di browser (tanpa file audio), nadanya mengikuti tema: Cerah (ceria), Senja (hangat), Malam (santai), Sensual (pelan, jazzy). Tombol 🎵 dan slider volume ada di pojok kanan atas; pilihan disimpan. Musik mulai setelah klik/sentuh pertama (aturan browser) dan berhenti saat tab disembunyikan.
+- **Tombol "Mulai" kini otomatis menerapkan pengaturan** yang belum disimpan (mis. jenis game yang baru dipilih tetapi belum menekan "Terapkan pengaturan"), dan labelnya menampilkan game yang akan dimulai, misalnya "▶ Mulai Tebak Kata".
+- Tetap disarankan menjalankan `update_games.sql` sekali di Supabase SQL Editor untuk menghilangkan peringatan database.
+
+---
 # PLAYROOM Multiplayer — Update 12
 
 ## Pembaruan

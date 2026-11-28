@@ -374,3 +374,8 @@ body[data-theme="sensual"] .key.hit{background:#14391f;border-color:#2f7d4a;colo
 body[data-theme="sensual"] .key.miss{background:#4a1626;border-color:#8a2c4a;color:#ffb3c8}
 body[data-theme="malam"] .key.hit{background:#14391f;border-color:#2f7d4a;color:#a7f3c0}
 body[data-theme="malam"] .key.miss{background:#3b1626;border-color:#7a2c4a;color:#ffb3c8}
+
+/* Themesong */
+.vol{width:84px;padding:0;border:0;background:none;box-shadow:none;accent-color:var(--brand);cursor:pointer}
+#music.off{opacity:.5}
+@media(max-width:600px){.vol{width:60px}}
