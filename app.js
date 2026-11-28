@@ -2,7 +2,7 @@
 const SUPABASE_URL="https://kbctgifiumfjzaoefyqd.supabase.co", SUPABASE_ANON_KEY="sb_publishable_PCnqYdqfmWSurwe0VL4CpA_OSsiCdbd";
 const configured=!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("PASTE_");
 const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-let draft=null,lastLog=null;
+let draft=null,lastLog=null,lastDiceId=null;
 let room=null,me=null,channel=null,players=[],state=null,adult=false,gameType="snake",host=false,selectedChar="🐸",busy=false,answering=false,shownCardId=null,shownAnnounceId=null;
 const CHARS=["🐸","🐼","🦊","🐵","🐰","🐲","🐥","🐙","🐯","🦁","🐨","🐻","🐻‍❄️","🐮","🐷","🐭","🐹","🐱","🐶","🐺","🦝","🦄","🐴","🦓","🦒","🦔","🐢","🐍","🦎","🐊","🦖","🦕","🐳","🐬","🦈","🐠","🐡","🦀","🦞","🦋","🐝","🐞","🦉","🦅","🦜","🦩","🦚","🐧","🐤","🦢","🦭","🐘","🦛","🦏","🦘","🦥","🦦","🦫","🐿️","🌵","🍄","🌈","⭐","🌙","🔥","⚡","🎮","👾","🤖","👻","💀","🎃","😎","🥷","🧙","🧛","🧟","🦸","🦹","🧑‍🚀","🧑‍🎤","🧑‍🎨","🧑‍🍳","🧑‍🔬","🧑‍💻","🧑‍🚒","🧑‍🎓","🧑‍⚖️","🧑‍🌾","🧑‍🏫","🧑‍🔧","🧑‍🚴","🧑‍🎮","👑","💎","🎯","🚀","🏆","🧸","🍀","🌻","🍉","🍓","🍒","🥑","🧋","🍕","🍩","🧁","🎵","🎸","🎧","📚","🛸","🏹","🦾","🧿","🪄","💫","🪷","🦜","🪼","🐾","🦇","🪻","🪸"];
 CHARS.push(..."🐉 🐈‍⬛ 🦤 🦣 🦆 🦃 🐓 🐣 🦗 🪳 🕷️ 🦂 🐌 🪱 🦟 🪰 🪲 🦐 🦑 🦪 🪇 🪁 🎲 🧩 🎭 🎨 🎹 🎤 🎻 🎺 🥁 🪘 🎙️ 📷 💡 🪐 ☄️ 🌟 🌤️ 🌊 ❄️ ☃️ 🌪️ 🌱 🌳 🌴 🌾 🌷 🌹 🌸 🌼 🪴 🧃 🍿 🍔 🌮 🍟 🍜 🍣 🍰 🍪 🍫 🍦 🥤 🧉 🍵 🥨 🧀 🥞 🧇 🍯 🫐 🥝 🍍 🥥 🥭 🍋 🍑 🍌 🍇 🥕 🌽 🥦 🍆 🫑 🥔 🧄 🧅 🧊 🛹 🚲 🛵 🚗 🚕 🚙 🚌 🚎 🚓 🚑 🚒 🚜 🚂 🚁 ✈️ 🚤 ⛵ 🚢 🗼 🏰 🏯 🏟️ 🎡 🎢 🏖️ 🏕️ ⛺ 🏔️ 🌋 🏝️ 🏜️ 🏠 🏢 🏫 🏥 🏪 🏭 🗽 🗿 🎪 🎠 🎟️ 🪅 🪩 🪆 🧵 🧶 🪡 🧢 👒 🎩 🪖 ⛑️ 🦺 🥽 🕶️ 👓 🧤 🧣 🧥 👗 👘 🥻 🩱 🩳 👔 👕 👚 👟 🥾 🛼 🩰 🧑‍🦽 🧑‍🦼 🧑‍🦯 🧑‍🍼 🧑‍🦳 🧑‍🦱 🧑‍🦰 🧑‍🦲 🧑‍🦻 🧑‍⚕️ 🧑‍✈️ 🧑‍🏭 🧑‍💼 🧑‍🏋️ 🧑‍🤸 🧑‍🏄 🧑‍🧗 🧑‍⛷️ 🧑‍🎿 🧑‍🤿 🧑‍🚣 🧑‍🛼 🧑‍🏌️ 🧑‍🎾 🧑‍🏀 🧑‍⚽ 🧑‍🏈 🧑‍🏉 🧑‍🎳 🧑‍🎬 🧑‍🎼 🧑‍🎧 🧑‍📷 🧑‍📚 🧑‍💡 🧑‍🔮 🧑‍🪄 🧑‍🧿 🧑‍🐉 🧑‍🦋 🧑‍🐾 🧑‍🌈 🧑‍🔥 🧑‍⚡ 🧑‍🌙 🧑‍⭐ 🧑‍💎 🧑‍🏆".split(" "));
@@ -54,6 +54,8 @@ function soundForLog(l){
 function syncSfxBtn(){const b=$("sfx");if(b)b.textContent=SFX.on()?"🔊":"🔇"}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const DICE=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function diceFace(v){const on=PIPS[v]||[];return `<span class="pipgrid ${v?"":"blank"}">${Array.from({length:9},(_,i)=>`<i class="${on.includes(i)?"on":""}"></i>`).join("")}</span>`}
 const LETTERS=["A","B","C","D"];
 const POOLS={quiz:()=>BANK.quiz,challenge:()=>BANK.challenge,adult:()=>BANK.adult,pairs:()=>BANK.pairs||BANK.adult};
 const DECK_OF={quiz:"quizDeck",challenge:"challengeDeck",adult:"adultDeck",pairs:"pairDeck"};
@@ -128,21 +130,22 @@ function cardTitle(c){
  if(c.kind==="quiz")return c.purpose==="ttt"?"🧠 Quiz gate":"🧠 Soal kotak";
  return({challenge:"🎯 Tantangan",adult:"🔥 Tantangan 21+",pairs:"💞 Tantangan pasangan 21+"})[c.pool]||"🎯 Tantangan";
 }
-function cardHtml(c){
+
+function cardHtml(c,inModal=false){
  const mine=c.ownerId===me?.id,who=escapeHtml(nickOf(c.ownerId)),owner=playerById(c.ownerId);
- const head=`<div class="card-head"><span class="chip">${cardTitle(c)}</span><span class="owner">${escapeHtml(owner?.character||"🎮")} ${who}</span></div>`;
+ const head=inModal?"":`<div class="card-head"><span class="chip">${cardTitle(c)}</span><span class="owner">${escapeHtml(owner?.character||"🎮")} ${who}</span></div>`;
  const note=mine?`<p class="card-note mine">🎯 Giliranmu! Hanya kamu yang bisa menjawab.</p>`:`<p class="card-note wait">⏳ Menunggu <b>${who}</b> menjawab. Semua pemain bisa melihat kartu ini.</p>`;
  const force=!mine&&host?`<button class="secondary force-skip" type="button">⏩ Host: lewati kartu</button>`:"";
  if(c.kind==="quiz"){
   const q=BANK.quiz[c.idx];
   const opts=q.a.map((a,i)=>mine
-   ?`<button class="answer" data-i="${i}"><span class="letter">${LETTERS[i]}</span>${escapeHtml(a)}</button>`
-   :`<div class="option"><span class="letter">${LETTERS[i]}</span>${escapeHtml(a)}</div>`).join("");
-  return `<div class="qcard">${head}<h3 class="qtext">${escapeHtml(q.q)}</h3><div class="options">${opts}</div>${note}${force}</div>`;
+   ?`<button class="answer" data-i="${i}"><span class="letter">${LETTERS[i]}</span><span>${escapeHtml(a)}</span></button>`
+   :`<div class="option"><span class="letter">${LETTERS[i]}</span><span>${escapeHtml(a)}</span></div>`).join("");
+  return `<div class="qcard ${inModal?"in-modal":""}">${head}<h3 class="qtext">${escapeHtml(q.q)}</h3><div class="options">${opts}</div>${note}${force}</div>`;
  }
  const text=POOLS[c.pool]()[c.idx];
- const acts=mine?`<div class="row acts"><button data-act="done">✅ Saya lakukan</button><button data-act="swap" class="secondary">🔄 Ganti kartu</button><button data-act="skip" class="secondary">⏭ Lewati</button></div><p class="card-note">Tantangan sukarela, boleh dilewati tanpa penalti.</p>`:"";
- return `<div class="qcard challenge">${head}<div class="challenge-text">${escapeHtml(text)}</div>${acts}${note}${force}</div>`;
+ const acts=mine?`<div class="acts"><button data-act="done">✅ Saya lakukan</button><button data-act="swap" class="secondary">🔄 Ganti kartu</button><button data-act="skip" class="secondary">⏭ Lewati</button></div><p class="card-note">Tantangan sukarela, boleh dilewati tanpa penalti.</p>`:"";
+ return `<div class="qcard challenge ${inModal?"in-modal":""}">${head}<div class="challenge-text">${escapeHtml(text)}</div>${acts}${note}${force}</div>`;
 }
 function bindCard(root){
  if(!root)return;
@@ -153,7 +156,7 @@ function bindCard(root){
 // Sinkronkan modal ke semua pemain: kartu baru / pengumuman tampil sekali per id.
 function syncModals(){
  const c=state?.activeCard;
- if(c){if(c.id!==shownCardId){shownCardId=c.id;SFX.play("ding");modal(cardTitle(c),cardHtml(c));bindCard($("modbody"));}return;}
+ if(c){if(c.id!==shownCardId){shownCardId=c.id;SFX.play("ding");modal(cardTitle(c),cardHtml(c,true));bindCard($("modbody"));}return;}
  if(shownCardId){shownCardId=null;closeModal();}
  const a=state?.announce;
  if(a&&a.id!==shownAnnounceId){
@@ -165,12 +168,15 @@ function syncModals(){
 }
 
 // ===== Lobby =====
+
 function updatePlayers(){
  $("players").innerHTML=players.map((p,i)=>{
   const turn=!!state?.started&&currentTurnId()===p.id;
-  const status=state?.started?(turn?"🎲 Giliran":"🎲 Bermain"):(state?.ready?.[p.id]?"✅ Siap":"⏳ Belum siap");
+  let st,cls="";
+  if(state?.started){st=turn?"Giliran":"Bermain";cls=turn?"live":"";}
+  else st=state?.ready?.[p.id]?"Siap":"Belum siap";
   const sym=gameType==="ttt"&&state?.symbols?.[p.id]?`<b class="sym ${state.symbols[p.id]==="X"?"x":"o"}">${state.symbols[p.id]}</b>`:"";
-  return `<div class="player ${turn?"turn":""}"><span class="token">${escapeHtml(p.character||"🎮")}</span><span class="player-meta"><b>${escapeHtml(p.nick)}${p.id===me?.id?" <i>(kamu)</i>":""}</b><small>${i===0?"👑 Host • ":""}${status}</small></span>${sym}</div>`;
+  return `<div class="player ${turn?"turn":""}"><span class="token">${escapeHtml(p.character||"🎮")}</span><div class="player-meta"><b>${escapeHtml(p.nick)}${p.id===me?.id?' <i class="you">kamu</i>':""}</b><span class="pstate ${cls}">${i===0?"Host · ":""}${st}</span></div>${sym}</div>`;
  }).join("");
 }
 function renderCharacters(){
@@ -372,7 +378,7 @@ $("start").onclick=async()=>{
  state.log="Game dimulai! Semoga seru 🎉";state.game=gameType;
  if(gameType==="snake")state.layout=genLayout(state.settings?.eventPct??DEFAULT_PCT);
  if(gameType==="snake"){state.positions={};players.forEach(p=>state.positions[p.id]=0);state.turn=0;}
- else{state.ttt=Array(9).fill("");state.tttTurn=0;}
+ else{state.ttt=Array(9).fill("");state.tttTurn=0;state.tttMarks={};}
  initSessionDecks();await saveState();render();
 };
 function render(){
@@ -395,7 +401,7 @@ async function stopGame(){
  if(!state.started)return;
  if(!confirm("Hentikan permainan dan kembali ke menu room? Posisi dan kartu akan direset."))return;
  state.started=false;state.activeCard=null;state.announce=null;state.winner=null;state.winningLine=[];state.tttResult=null;
- state.positions={};state.turn=0;state.tttTurn=0;state.ttt=Array(9).fill("");state.layout=null;
+ state.positions={};state.turn=0;state.tttTurn=0;state.ttt=Array(9).fill("");state.tttMarks={};state.dice=null;state.layout=null;
  state.log="⏹ Game dihentikan host. Kembali ke menu room.";
  busy=false;answering=false;draft=null;
  await saveState();render();
@@ -416,12 +422,13 @@ function renderSnake(){
   const occ=players.filter(p=>(state.positions?.[p.id]||0)===n).map(p=>`<span class="pip" title="${escapeHtml(p.nick)}">${escapeHtml(p.character||"🎮")}</span>`).join("");
   return `<div class="${cls}" id="cell-${n}"><span class="number">${n}</span><span class="tag">${tag}</span><span class="pips">${occ}</span></div>`;
  }).join("");
+ const spin=!!state.dice&&state.dice.id!==lastDiceId;if(spin)lastDiceId=state.dice.id;
  const label=state.activeCard?"Menunggu jawaban…":canRoll()?"🎲 Lempar dadu":`Giliran ${escapeHtml(turn?.nick||"")}`;
  $("game").innerHTML=`
   <div class="turnbar"><div><span class="eyebrow">GILIRAN</span><h3>${escapeHtml(turn?.character||"")} ${escapeHtml(turn?.nick||"")}</h3></div>
   <div class="legend"><span>🧠 Soal</span><span>${mode==="general"?"🎯 Tantangan":mode==="pairs"?"💞 Pasangan 21+":"🔥 Tantangan 21+"}</span><span>🪜 Tangga</span><span>🐍 Ular</span></div></div>
   <div class="board">${cells}</div>
-  <div class="dicewrap"><div id="diceface" class="dice">🎲</div><div class="dice-side"><button id="dice" type="button" ${canRoll()?"":"disabled"}>${label}</button><div class="log">${escapeHtml(state.log||"Lempar dadu untuk mulai!")}</div></div></div>
+  <div class="dicewrap"><div id="diceface" class="dice ${spin?"rolling":""}">${diceFace(state.dice?.value)}</div><div class="dice-side"><button id="dice" type="button" ${canRoll()?"":"disabled"}>${label}</button><div class="log">${escapeHtml(state.log||"Lempar dadu untuk mulai!")}</div></div></div>
   <div id="cardSlot">${state.activeCard?cardHtml(state.activeCard):""}</div>
   <div class="scores">${players.map(p=>`<div class="score ${p.id===turnId?"turn":""}"><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>kotak ${state.positions?.[p.id]||0}</small></div>`).join("")}</div>`;
  const d=$("dice");if(d)d.onclick=roll;
@@ -441,17 +448,17 @@ function setWinner(id){
  state.log=`🏆 ${nickOf(id)} menang!`;
  state.announce={id:uid(),title:"🏆 Pemenang!",emoji:"🏆",body:`${nickOf(id)} berhasil mencapai kotak 100! 🎉`};
 }
+
 async function roll(){
  if(!canRoll())return;
  busy=true;
- const btn=$("dice"),face=$("diceface");if(btn)btn.disabled=true;
+ const btn=$("dice");if(btn)btn.disabled=true;
  const result=1+Math.floor(Math.random()*6);
- if(face){face.classList.remove("rolling");void face.offsetWidth;face.classList.add("rolling");}
- await delay(720);
- if(face)face.textContent=DICE[result];
- const old=Number(state.positions?.[me.id]||0),raw=old+result;
- const dest=raw>100?200-raw:raw;   // melewati 100 → memantul mundur
+ const old=Number(state.positions?.[me.id]||0),raw=old+result,dest=raw>100?200-raw:raw;
+ state.dice={id:uid(),value:result,by:me.id};   // hasil dadu ikut tersimpan sampai pion selesai
  state.log=`🎲 ${me.nick} melempar ${result}`+(raw>100?` — memantul ke ${dest}`:"");
+ await saveState();renderSnake();
+ await delay(720);
  if(raw>100){await walk(old,100);await walk(100,dest);}
  else await walk(old,dest);
  if(dest===100){setWinner(me.id);await saveState();busy=false;render();return;}
@@ -475,6 +482,7 @@ async function resolveLanding(pos){
  await saveState();busy=false;render();
 }
 // Jawaban kuis: hanya pemilik kartu (giliran) yang bisa memanggil ini.
+
 async function answerQuiz(choice){
  const c=state.activeCard;
  if(answering||!c||c.kind!=="quiz"||c.ownerId!==me?.id)return;
@@ -491,10 +499,21 @@ async function answerQuiz(choice){
   }else{
    if(ok){
     const sym=state.symbols?.[me.id]||"X";
+    state.tttMarks=state.tttMarks||{};
     state.ttt[c.cell]=sym;
+    const marks=[...(state.tttMarks[me.id]||[]),c.cell];
     const line=winningLine(state.ttt);
-    state.log=`✅ ${me.nick} benar dan menaruh ${sym}.`;
-    if(line||state.ttt.every(Boolean))finishTTT(line,me.id);else nextTTT();
+    if(line){
+     state.tttMarks[me.id]=marks;
+     state.log=`✅ ${me.nick} benar dan menaruh ${sym}.`;
+     finishTTT(line,me.id);
+    }else{
+     let note="";
+     if(marks.length>3){const old=marks.shift();state.ttt[old]="";note=` Tanda tertua di kotak ${old+1} terganti.`;}
+     state.tttMarks[me.id]=marks;
+     state.log=`✅ ${me.nick} benar dan menaruh ${sym}.${note}`;
+     nextTTT();
+    }
    }else{state.log=`❌ ${me.nick} salah jawab. Giliran berpindah.`;nextTTT();}
   }
   await saveState();
@@ -552,19 +571,23 @@ function finishTTT(line,winnerId){
  if(useChallenge)state.activeCard=drawCard("challenge","ttt",loser.id);
  else state.announce={id:uid(),title:"🏆 Pemenang!",emoji:"🏆",body:`${nickOf(winnerId)} menang! Mode tantangan 21+ tidak aktif.`};
 }
+
 function renderTTT(){
  const turn=playerById(currentTurnId()),sym=state.symbols?.[turn?.id]||"X";
  const wins=state.winningLine||[],r=state.tttResult;
  const live=state.started&&!state.activeCard&&turn?.id===me.id;
+ const mine=(state.tttMarks?.[turn?.id])||[],oldest=mine.length>=3?mine[0]:-1;
  let banner="";
  if(!state.started&&r){
-  banner=r.tie?`<div class="winner-banner">🤝 Seri — tidak ada yang kalah</div>`
+  banner=r.tie?`<div class="winner-banner">🤝 Seri</div>`
    :`<div class="winner-banner">🏆 ${escapeHtml(r.winnerName)} menang!${r.challengeStatus==="pending"?` Menunggu ${escapeHtml(r.loserName)} menjawab tantangan.`:r.challengeStatus==="done"?" Tantangan selesai.":r.challengeStatus==="skipped"?" Tantangan dilewati.":""}</div>`;
  }
+ const cells=state.ttt.map((v,i)=>`<button type="button" class="tcell ${v==="X"?"x":v==="O"?"o":""} ${wins.includes(i)?"win":""} ${i===oldest?"out":""}" data-i="${i}" ${live&&!v?"":"disabled"}>${v}</button>`).join("");
+ const info=mine.length>=3?`Tanda ${sym} sudah 3. Jawaban benar berikutnya akan mengganti tanda tertua (bergaris).`:`Tanda ${sym} ${escapeHtml(turn?.nick||"")}: ${mine.length}/3`;
  $("game").innerHTML=`${banner}
   <div class="turnbar"><div><span class="eyebrow">GILIRAN</span><h3>${escapeHtml(turn?.character||"")} ${escapeHtml(turn?.nick||"")} <span class="sym ${sym==="X"?"x":"o"}">${sym}</span></h3></div>
-  <div class="legend"><span>🧠 Jawab soal dulu sebelum memasang ${sym}</span></div></div>
-  <div class="ttt">${state.ttt.map((v,i)=>`<button type="button" class="tcell ${v==="X"?"x":v==="O"?"o":""} ${wins.includes(i)?"win":""}" data-i="${i}" ${live&&!v?"":"disabled"}>${v}</button>`).join("")}</div>
+  <div class="legend"><span>🧠 Jawab soal untuk memasang ${sym}</span><span>Maks. 3 tanda</span></div></div>
+  <div class="ttt-wrap"><div class="ttt">${cells}</div><p class="ttt-info">${info}</p></div>
   <div class="log">${escapeHtml(state.log||"")}</div>
   <div id="cardSlot">${state.activeCard?cardHtml(state.activeCard):""}</div>
   ${!state.started&&host?`<div class="row"><button id="resettt" class="secondary" type="button">🔁 Rematch</button></div>`:""}`;
@@ -584,7 +607,7 @@ async function gate(i){
 }
 async function resetTTT(){
  if(!host)return alert("Host saja.");
- state.ttt=Array(9).fill("");state.tttTurn=0;state.started=true;state.winner=null;state.winningLine=[];
+ state.ttt=Array(9).fill("");state.tttMarks={};state.tttTurn=0;state.started=true;state.winner=null;state.winningLine=[];
  state.tttResult=null;state.activeCard=null;state.announce=null;state.log="Rematch dimulai!";
  await saveState();render();
 }

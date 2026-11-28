@@ -8,6 +8,11 @@
 
 Catatan: browser memblokir suara sampai pengguna berinteraksi dengan halaman sekali (klik/sentuh).
 
+## Update 9
+- **Tampilan dirapikan** untuk desktop dan HP: kartu pemain, papan (nomor, ikon, dan pion tidak lagi saling menimpa), kartu soal, dan Tic Tac Toe memakai gaya yang sama.
+- **Dadu** kini menampilkan hasil lemparan sampai pion selesai bergerak. Hasilnya ikut tersimpan di room sehingga semua pemain melihat angka yang sama. Dadu digambar dengan CSS.
+- **Tic Tac Toe: maksimal 3 tanda per pemain.** Jika belum ada yang menang dan pemain memasang tanda keempat, tanda tertua (yang paling lama dipasang) akan terganti. Tanda tertua ditandai dengan coretan di papan.
+
 ## Update 8
 - Tantangan 21+ dibuat lebih sensual dan romantis, tetap tidak eksplisit dan selalu sukarela.
 - Mode pasangan 21+ kini juga berisi tantangan khusus pasangan LDR (video call, voice note, pesan). Kartu LDR diberi awalan "LDR:".
