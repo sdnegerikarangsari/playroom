@@ -136,6 +136,10 @@ const MUSIC=(()=>{
 })();
 function syncMusicBtn(){const b=$("music");if(b){b.textContent="🎵";b.classList.toggle("off",!MUSIC.on());b.title=MUSIC.on()?"Matikan musik":"Nyalakan musik"}const v=$("musicVol");if(v)v.value=MUSIC.vol()}
 function syncSfxBtn(){const b=$("sfx");if(b)b.textContent=SFX.on()?"🔊":"🔇"}
+const SESS_KEY="playroom-session";
+function saveSession(){try{if(me&&room)localStorage.setItem(SESS_KEY,JSON.stringify({room,id:me.id,nick:me.nick,character:me.character}))}catch(e){}}
+function loadSession(){try{return JSON.parse(localStorage.getItem(SESS_KEY)||"null")}catch(e){return null}}
+function clearSession(){try{localStorage.removeItem(SESS_KEY)}catch(e){}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let diceAnimUntil=0,diceTimer=null;const DICE_MS=1250;
 function startDiceAnim(){
@@ -447,7 +451,7 @@ async function createRoom(){
 async function joinRoom(){
  if(!sb)return alert("Supabase belum dikonfigurasi. Ikuti README.");
  const code=$("roomcode").value.trim().toUpperCase();if(!code)return alert("Masukkan kode room");
- me={id:uid(),nick:getNick(),character:selectedChar};host=false;
+ const old=loadSession();me={id:old&&old.room===code?old.id:uid(),nick:getNick(),character:selectedChar};host=false;
  const {data,error}=await sb.from("rooms").select("*").eq("code",code).single();
  if(error)return alert("Room tidak ditemukan: "+error.message);
  room=code;adult=data.adult_mode;gameType=data.state?.game||data.game;
@@ -456,7 +460,7 @@ async function joinRoom(){
 async function joinCommon(created){
  const {data:rd,error:rerr}=await sb.from("rooms").select("*").eq("code",room).single();
  if(rerr)return alert(rerr.message);
- state=rd.state;adult=rd.adult_mode;gameType=rd.state?.game||rd.game;
+ state=rd.state;adult=rd.adult_mode;gameType=rd.state?.game||rd.game;host=rd.host_id===me.id;
  await loadPlayers();
  if(players.length>=(MAX_PLAYERS[gameType]||4)&&!players.some(p=>p.id===me.id))return alert("Room penuh.");
  if(!players.some(p=>p.id===me.id)){
@@ -465,11 +469,12 @@ async function joinCommon(created){
  }
  await loadPlayers();
  state.symbols=state.symbols||{};
- if(gameType==="ttt"){
+ if(gameType==="ttt"&&!state.symbols[me.id]){
   if(created)state.symbols[me.id]="X";
   else{const other=players.find(p=>p.id!==me.id);if(other){const pref=$("symbolChoice").value;state.symbols[me.id]=pref;state.symbols[other.id]=pref==="X"?"O":"X";}}
   await saveState();
  }
+ saveSession();try{history.replaceState(null,"",location.pathname+"?room="+room)}catch(e){}
  show("room");$("codeDisplay").textContent=room;$("connection").textContent="🟢 Online • "+room;
  lastLog=null;subscribe();render();
 }
@@ -486,6 +491,7 @@ $("copy").onclick=()=>{const url=location.href.split("?")[0]+"?room="+room;navig
 $("leave").onclick=async()=>{
  if(channel)await sb.removeChannel(channel);
  if(me&&room)await sb.from("room_players").delete().eq("room_code",room).eq("player_id",me.id);
+ clearSession();try{history.replaceState(null,"",location.pathname)}catch(e){}
  room=null;me=null;players=[];state=null;channel=null;shownCardId=null;shownAnnounceId=null;lastLog=null;closeModal();show("home");applyTheme($("themeselect").value);$("connection").textContent="Keluar dari room";
 };
 $("start").onclick=async()=>{
@@ -880,3 +886,17 @@ function renderGuess(){
 
 // ===== Start-up =====
 if(new URLSearchParams(location.search).get("room"))$("roomcode").value=new URLSearchParams(location.search).get("room");
+
+// Lanjutkan otomatis ke room terakhir setelah halaman di-refresh
+(async function resumeSession(){
+ const ss=loadSession();if(!ss||!sb)return;
+ const urlRoom=(new URLSearchParams(location.search).get("room")||"").toUpperCase();
+ if(urlRoom&&urlRoom!==ss.room)return; // buka link undangan room lain: jangan paksa kembali
+ $("nickname").value=ss.nick||"";if(ss.character)selectedChar=ss.character;
+ $("connection").textContent="Menyambung kembali…";
+ const {data,error}=await sb.from("rooms").select("code").eq("code",ss.room).maybeSingle();
+ if(error||!data){clearSession();$("connection").textContent="Belum terhubung";return;}
+ me={id:ss.id,nick:ss.nick,character:ss.character||selectedChar};room=ss.room;host=false;
+ await joinCommon(false);
+ if($("room").classList.contains("hidden")){clearSession();room=null;me=null;$("connection").textContent="Belum terhubung";}
+})();
