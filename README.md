@@ -1,3 +1,26 @@
+# PLAYROOM Multiplayer — Update 16
+
+- **Dadu lebih beranimasi** (Ular Tangga): dadu melambung, berputar 3D, memantul tiga kali dengan bayangan, angkanya berganti-ganti cepat selama ±1,2 detik, lalu mendarat dengan efek "pop" dan baru pion berjalan. Suara kocokan dadu diperpanjang. Animasi tampil di semua pemain.
+- **Giliran pertama**: di pengaturan room (host) ada pilihan "🎲 Acak saat game dimulai" atau menentukan pemain yang jalan duluan. Berlaku untuk semua game, dan hasilnya diumumkan ke semua pemain saat game dimulai.
+
+---
+# PLAYROOM Multiplayer — Update 15
+
+- **Kartu Memori mode 21+**: gambar kartu berganti ke emoji bertema menggoda (🍆🍑🍒💋😈🥵🔥💦…), punggung kartu 🌹. Tetap sugestif, tidak eksplisit. Mode biasa memakai gambar hewan/makanan seperti semula.
+- Ular Tangga dan Tic Tac Toe tidak diubah aturannya.
+
+---
+# PLAYROOM Multiplayer — Update 14
+
+- **Tebak Kata dihapus** (kode, gaya, dan bank kata). Room lama yang memakainya otomatis jatuh ke Ular Tangga.
+- **Tantangan 21+ dan pasangan kini ada di semua game** saat Mode 21+ menyala (mode pasangan memakai kartu pasangan/LDR):
+  - Empat Berderet: pemain yang kalah menerima tantangan.
+  - Kartu Memori: pemain dengan skor terendah (acak jika seri di posisi bawah) menerima tantangan; tidak ada jika semua sama.
+  - Tebak Angka: pemain yang bergiliran tepat sebelum penebak benar menerima tantangan.
+  - Ronde berikutnya baru bisa dimulai setelah tantangan dijalankan atau dilewati (tanpa penalti).
+- `update_games.sql` diperbarui (tanpa 'hangman'); jalankan sekali di Supabase SQL Editor.
+
+---
 # PLAYROOM Multiplayer — Update 13
 
 - **Themesong 🎵**: musik latar dibuat langsung di browser (tanpa file audio), nadanya mengikuti tema: Cerah (ceria), Senja (hangat), Malam (santai), Sensual (pelan, jazzy). Tombol 🎵 dan slider volume ada di pojok kanan atas; pilihan disimpan. Musik mulai setelah klik/sentuh pertama (aturan browser) dan berhenti saat tab disembunyikan.
