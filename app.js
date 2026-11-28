@@ -6,6 +6,19 @@ let draft=null,lastLog=null,lastDiceId=null;
 let room=null,me=null,channel=null,players=[],state=null,adult=false,gameType="snake",host=false,selectedChar="🐸",busy=false,answering=false,shownCardId=null,shownAnnounceId=null;
 const CHARS=["🐸","🐼","🦊","🐵","🐰","🐲","🐥","🐙","🐯","🦁","🐨","🐻","🐻‍❄️","🐮","🐷","🐭","🐹","🐱","🐶","🐺","🦝","🦄","🐴","🦓","🦒","🦔","🐢","🐍","🦎","🐊","🦖","🦕","🐳","🐬","🦈","🐠","🐡","🦀","🦞","🦋","🐝","🐞","🦉","🦅","🦜","🦩","🦚","🐧","🐤","🦢","🦭","🐘","🦛","🦏","🦘","🦥","🦦","🦫","🐿️","🌵","🍄","🌈","⭐","🌙","🔥","⚡","🎮","👾","🤖","👻","💀","🎃","😎","🥷","🧙","🧛","🧟","🦸","🦹","🧑‍🚀","🧑‍🎤","🧑‍🎨","🧑‍🍳","🧑‍🔬","🧑‍💻","🧑‍🚒","🧑‍🎓","🧑‍⚖️","🧑‍🌾","🧑‍🏫","🧑‍🔧","🧑‍🚴","🧑‍🎮","👑","💎","🎯","🚀","🏆","🧸","🍀","🌻","🍉","🍓","🍒","🥑","🧋","🍕","🍩","🧁","🎵","🎸","🎧","📚","🛸","🏹","🦾","🧿","🪄","💫","🪷","🦜","🪼","🐾","🦇","🪻","🪸"];
 CHARS.push(..."🐉 🐈‍⬛ 🦤 🦣 🦆 🦃 🐓 🐣 🦗 🪳 🕷️ 🦂 🐌 🪱 🦟 🪰 🪲 🦐 🦑 🦪 🪇 🪁 🎲 🧩 🎭 🎨 🎹 🎤 🎻 🎺 🥁 🪘 🎙️ 📷 💡 🪐 ☄️ 🌟 🌤️ 🌊 ❄️ ☃️ 🌪️ 🌱 🌳 🌴 🌾 🌷 🌹 🌸 🌼 🪴 🧃 🍿 🍔 🌮 🍟 🍜 🍣 🍰 🍪 🍫 🍦 🥤 🧉 🍵 🥨 🧀 🥞 🧇 🍯 🫐 🥝 🍍 🥥 🥭 🍋 🍑 🍌 🍇 🥕 🌽 🥦 🍆 🫑 🥔 🧄 🧅 🧊 🛹 🚲 🛵 🚗 🚕 🚙 🚌 🚎 🚓 🚑 🚒 🚜 🚂 🚁 ✈️ 🚤 ⛵ 🚢 🗼 🏰 🏯 🏟️ 🎡 🎢 🏖️ 🏕️ ⛺ 🏔️ 🌋 🏝️ 🏜️ 🏠 🏢 🏫 🏥 🏪 🏭 🗽 🗿 🎪 🎠 🎟️ 🪅 🪩 🪆 🧵 🧶 🪡 🧢 👒 🎩 🪖 ⛑️ 🦺 🥽 🕶️ 👓 🧤 🧣 🧥 👗 👘 🥻 🩱 🩳 👔 👕 👚 👟 🥾 🛼 🩰 🧑‍🦽 🧑‍🦼 🧑‍🦯 🧑‍🍼 🧑‍🦳 🧑‍🦱 🧑‍🦰 🧑‍🦲 🧑‍🦻 🧑‍⚕️ 🧑‍✈️ 🧑‍🏭 🧑‍💼 🧑‍🏋️ 🧑‍🤸 🧑‍🏄 🧑‍🧗 🧑‍⛷️ 🧑‍🎿 🧑‍🤿 🧑‍🚣 🧑‍🛼 🧑‍🏌️ 🧑‍🎾 🧑‍🏀 🧑‍⚽ 🧑‍🏈 🧑‍🏉 🧑‍🎳 🧑‍🎬 🧑‍🎼 🧑‍🎧 🧑‍📷 🧑‍📚 🧑‍💡 🧑‍🔮 🧑‍🪄 🧑‍🧿 🧑‍🐉 🧑‍🦋 🧑‍🐾 🧑‍🌈 🧑‍🔥 🧑‍⚡ 🧑‍🌙 🧑‍⭐ 🧑‍💎 🧑‍🏆".split(" "));
+(function cleanChars(){
+ const strip=x=>x.replace(/\uFE0F/g,"");
+ const okZwj=new Set("🐻‍❄ 🐈‍⬛ 🧑‍🚀 🧑‍🎤 🧑‍🎨 🧑‍🍳 🧑‍🔬 🧑‍💻 🧑‍🚒 🧑‍🎓 🧑‍⚖ 🧑‍🌾 🧑‍🏫 🧑‍🔧 🧑‍⚕ 🧑‍✈ 🧑‍🏭 🧑‍💼 🧑‍🎄 🧑‍🦽 🧑‍🦼 🧑‍🦯 🧑‍🍼 🧑‍🦳 🧑‍🦱 🧑‍🦰 🧑‍🦲".split(" ").map(strip));
+ const seen=new Set();
+ let out=CHARS.filter(c=>{if(seen.has(c))return false;seen.add(c);return !c.includes("\u200d")||okZwj.has(strip(c))});
+ try{ // buang karakter yang di perangkat ini tampil sebagai lebih dari satu gambar
+  const cv=document.createElement("canvas").getContext("2d");
+  cv.font="40px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+  const ref=cv.measureText("🐸").width;
+  if(ref>0){const f=out.filter(c=>cv.measureText(c).width<=ref*1.3);if(f.length>40)out=f}
+ }catch(e){}
+ CHARS.length=0;CHARS.push(...out);
+})();
 const $=id=>document.getElementById(id),delay=ms=>new Promise(r=>setTimeout(r,ms));
 // ===== Efek suara (Web Audio, disintesis langsung; tidak perlu file audio) =====
 const SFX=(()=>{
@@ -58,7 +71,22 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function diceFace(v){const on=PIPS[v]||[];return `<span class="pipgrid ${v?"":"blank"}">${Array.from({length:9},(_,i)=>`<i class="${on.includes(i)?"on":""}"></i>`).join("")}</span>`}
 const LETTERS=["A","B","C","D"];
 const POOLS={quiz:()=>BANK.quiz,challenge:()=>BANK.challenge,adult:()=>BANK.adult,pairs:()=>BANK.pairs||BANK.adult};
-const MAX_PLAYERS={snake:4,ttt:2,hangman:6};
+const GAMES=[
+ {id:"snake",icon:"🐍",name:"Ular Tangga",desc:"2–4 pemain • soal, tantangan, tangga & ular",max:4},
+ {id:"ttt",icon:"⭕",name:"Tic Tac Toe",desc:"2 pemain • jawab soal dulu sebelum memasang X/O",max:2},
+ {id:"hangman",icon:"🔤",name:"Tebak Kata",desc:"2–6 pemain • giliran menebak huruf • nyawa bersama",max:6},
+ {id:"c4",icon:"🔴",name:"Empat Berderet",desc:"2 pemain • jatuhkan bidak, sejajarkan empat",max:2},
+ {id:"memory",icon:"🃏",name:"Kartu Memori",desc:"2–6 pemain • cocokkan pasangan emoji",max:6},
+ {id:"guess",icon:"🔢",name:"Tebak Angka",desc:"2–6 pemain • cari angka rahasia 1–100 dengan petunjuk",max:6}
+];
+const GAME_BY=Object.fromEntries(GAMES.map(g=>[g.id,g])),MAX_PLAYERS=Object.fromEntries(GAMES.map(g=>[g.id,g.max]));
+// Jika constraint database lama belum diperbarui, jenis game asli disimpan di state dan kolom game diisi nilai lama.
+let legacyDb=false;const LEGACY_GAMES=["snake","ttt"];
+async function writeRoom(fields){
+ let r=await sb.from("rooms").update(fields).eq("code",room);
+ if(r.error&&/game_check/.test(r.error.message)&&fields.game&&!LEGACY_GAMES.includes(fields.game)){legacyDb=true;r=await sb.from("rooms").update({...fields,game:"snake"}).eq("code",room);}
+ return r;
+}
 const DECK_OF={quiz:"quizDeck",challenge:"challengeDeck",adult:"adultDeck",pairs:"pairDeck"};
 const DEFAULT_PCT=65,PCT_MIN=30,PCT_MAX=70,ENDPOINTS=28;
 function randCode(){return Math.random().toString(36).substring(2,8).toUpperCase()}
@@ -190,7 +218,10 @@ function renderCharacters(){
  paint();
 }
 renderCharacters();
-$("pairmode").onchange=()=>{if($("pairmode").checked)$("adultmode").checked=true;};
+$("gameselect").innerHTML=GAMES.map(g=>`<option value="${g.id}">${g.icon} ${g.name}</option>`).join("");
+$("gamesList").innerHTML=GAMES.map(g=>`<article><div class="gameicon">${g.icon}</div><h2>${g.name}</h2><p>${g.desc}</p></article>`).join("");
+$("themeselect").onchange=()=>applyTheme($("themeselect").value);
+$("pairmode").onchange=()=>{if($("pairmode").checked){$("adultmode").checked=true;if($("themeselect").value==="cerah"){$("themeselect").value="sensual";applyTheme("sensual");}}};
 // ===== Layout papan: dibuat host saat game dimulai, disimpan di state (sama untuk semua pemain) =====
 function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
 function genLayout(pct){
@@ -234,9 +265,7 @@ async function saveSettings(){
  const d=draft;
  const game=d.game,adultOn=!!d.adult,pairOn=adultOn&&!!d.pair;
  const pct=Math.max(PCT_MIN,Math.min(PCT_MAX,Math.round(d.pct)));
- if(game==="ttt"&&players.length>2)return alert(`Tic Tac Toe hanya untuk 2 pemain, room ini berisi ${players.length} pemain.`);
- if(game==="snake"&&players.length>4)return alert("Ular Tangga maksimal 4 pemain.");
- if(game==="hangman"&&players.length>6)return alert("Tebak Kata maksimal 6 pemain.");
+ const G0=GAME_BY[game];if(G0&&players.length>G0.max)return alert(`${G0.name} maksimal ${G0.max} pemain, room ini berisi ${players.length} pemain.`);
  state.game=game;
  state.theme=d.theme||"cerah";
  state.challengeMode=pairOn?"pairs":"general";
@@ -247,7 +276,7 @@ async function saveSettings(){
   state.symbols[me.id]=d.sym;
   if(other)state.symbols[other.id]=d.sym==="X"?"O":"X";
  }
- const {error}=await sb.from("rooms").update({game,adult_mode:adultOn,state}).eq("code",room);
+ const {error}=await writeRoom({game,adult_mode:adultOn,state});
  if(error)return alert("Pengaturan gagal disimpan: "+error.message);
  gameType=game;adult=adultOn;draft=null;
  render();
@@ -259,34 +288,35 @@ function renderLobby(){
  if(!host)draft=null;
  if(host&&!draft)draft=settingsNow();
  const d=host?draft:settingsNow(),pct=d.pct,quizN=Math.ceil(pct/2),chalN=pct-quizN,plainN=100-pct-ENDPOINTS;
- const gameName=d.game==="ttt"?"⭕ Tic Tac Toe":d.game==="hangman"?"🔤 Tebak Kata":"🐍 Ular Tangga";
+ const G=GAME_BY[d.game]||GAMES[0],gameName=G.icon+" "+G.name;
  const summary=`${gameName}${d.game==="snake"?` • ${pct}% kotak soal & tantangan`:""}${d.adult?" • 🔥 21+":""}${d.pair&&d.adult?" • 💞 pasangan":""}`;
  const settingsHtml=host
   ?`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3><span class="muted small">Bisa diubah sebelum game dimulai</span></div>
-   <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option></select></label>
-   <label class="field">Jenis game<select id="setGame"><option value="snake" ${d.game==="snake"?"selected":""}>🐍 Ular Tangga</option><option value="ttt" ${d.game==="ttt"?"selected":""}>⭕ Tic Tac Toe</option><option value="hangman" ${d.game==="hangman"?"selected":""}>🔤 Tebak Kata</option></select></label>
+   <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option><option value="sensual" ${d.theme==="sensual"?"selected":""}>🌹 Sensual (romantis)</option></select></label>
+   <label class="field">Jenis game<select id="setGame">${GAMES.map(g=>`<option value="${g.id}" ${d.game===g.id?"selected":""}>${g.icon} ${g.name}</option>`).join("")}</select></label>
    <label class="check"><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
    <label class="check"><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
    ${d.game==="snake"?`<div class="pct-box"><label class="field">Kotak soal & tantangan: <b id="pctLabel">${pct}%</b><input type="range" id="setPct" min="${PCT_MIN}" max="${PCT_MAX}" step="1" value="${pct}"></label>
     <div class="layout-preview"><span>🧠 ${quizN} soal</span><span>🎯 ${chalN} tantangan</span><span>🪜🐍 ${ENDPOINTS} tangga/ular</span><span>⬜ ${plainN} biasa</span></div></div>`:""}
    ${d.game==="ttt"?`<label class="field">Simbol host<select id="setSym"><option value="X" ${d.sym==="X"?"selected":""}>X (emas)</option><option value="O" ${d.sym==="O"?"selected":""}>O (pink)</option></select></label>`:""}
+   ${legacyDb?`<p class="muted small">⚠️ Database belum memakai <code>update_games.sql</code>; game tetap berjalan, tetapi jalankan SQL itu sekali di Supabase.</p>`:""}
    <button id="saveSettings" type="button">💾 Terapkan pengaturan</button></div>`
   :`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3></div><p class="summary">${escapeHtml(summary)}</p></div>`;
  $("game").innerHTML=`${winner?`<div class="winner-banner">🏆 ${escapeHtml(winner)} menang! Host bisa mengubah pengaturan lalu mulai ronde baru.</div>`:""}
- ${settingsHtml}
+ <div class="lobby-grid">${settingsHtml}
  <div class="lobby-edit"><h3>✏️ Profil & kesiapan</h3>
   <label class="field">Nama pemain<input id="lobbyNick" maxlength="18" value="${escapeHtml(prevNick??me.nick)}"></label>
   <div class="field-label">Karakter pion</div>
   <div class="character-tools"><input id="lobbyCharSearch" placeholder="Cari emoji / karakter…"><button id="lobbyRandom" class="secondary" type="button">🎲 Acak</button></div>
   <div id="lobbyCharacterPicker" class="character-grid"></div>
   <div class="row lobby-buttons"><button id="saveProfile" type="button">💾 Simpan profil</button><button id="readyToggle" type="button" class="${ready?"ready-on":"secondary"}">${ready?"✅ Saya siap":"🙋 Tandai siap"}</button></div>
- </div>
+ </div></div>
  <div class="waiting"><p>${host?"Anda host — mulai saat pemain siap.":"Menunggu host memulai game."}</p><p><b>${readyCount}/${players.length}</b> pemain siap</p></div>`;
  if(host){
   $("setGame").onchange=()=>{collectDraft();render();};
   $("setTheme").onchange=()=>{collectDraft();applyTheme(draft.theme);};
   $("setAdult").onchange=()=>{collectDraft();if(!draft.adult)draft.pair=false;render();};
-  $("setPair").onchange=collectDraft;
+  $("setPair").onchange=()=>{collectDraft();if(draft.pair&&draft.theme==="cerah"){draft.theme="sensual";$("setTheme").value="sensual";applyTheme("sensual");}};
   if($("setPct"))$("setPct").oninput=()=>{$("pctLabel").textContent=$("setPct").value+"%";collectDraft();};
   if($("setSym"))$("setSym").onchange=collectDraft;
   $("saveSettings").onclick=()=>{collectDraft();saveSettings();};
@@ -307,7 +337,7 @@ function renderLobby(){
 // ===== Room & jaringan =====
 function newRoomState(){
  return{game:gameType,started:false,turn:0,positions:{},ttt:Array(9).fill(""),tttTurn:0,symbols:{},winner:null,winningLine:[],tttResult:null,
-  challengeMode:$("pairmode").checked&&adult?"pairs":"general",ready:{},activeCard:null,announce:null,log:"",drawHistory:{},settings:{eventPct:DEFAULT_PCT}};
+  challengeMode:$("pairmode").checked&&adult?"pairs":"general",theme:$("themeselect").value||"cerah",ready:{},activeCard:null,announce:null,log:"",drawHistory:{},settings:{eventPct:DEFAULT_PCT}};
 }
 async function loadPlayers(){
  const {data}=await sb.from("room_players").select("*").eq("room_code",room);
@@ -318,7 +348,7 @@ function subscribe(){
  if(channel)sb.removeChannel(channel);
  channel=sb.channel("room-"+room)
   .on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"code=eq."+room},payload=>{
-   if(payload.new?.state){state=payload.new.state;adult=payload.new.adult_mode;gameType=payload.new.game;render();}
+   if(payload.new?.state){state=payload.new.state;adult=payload.new.adult_mode;gameType=payload.new.state.game||payload.new.game;render();}
   })
   .on("postgres_changes",{event:"*",schema:"public",table:"room_players",filter:"room_code=eq."+room},async()=>{await loadPlayers();render();})
   .subscribe();
@@ -328,7 +358,8 @@ async function createRoom(){
  me={id:uid(),nick:getNick(),character:selectedChar};
  adult=$("adultmode").checked;gameType=$("gameselect").value;room=randCode();host=true;
  state=newRoomState();initSessionDecks();
- const {error}=await sb.from("rooms").insert({code:room,host_id:me.id,game:gameType,adult_mode:adult,state});
+ let {error}=await sb.from("rooms").insert({code:room,host_id:me.id,game:gameType,adult_mode:adult,state});
+ if(error&&/game_check/.test(error.message)&&!LEGACY_GAMES.includes(gameType)){legacyDb=true;({error}=await sb.from("rooms").insert({code:room,host_id:me.id,game:"snake",adult_mode:adult,state}));}
  if(error){room=null;return alert(error.message);}
  await joinCommon(true);
 }
@@ -338,13 +369,13 @@ async function joinRoom(){
  me={id:uid(),nick:getNick(),character:selectedChar};host=false;
  const {data,error}=await sb.from("rooms").select("*").eq("code",code).single();
  if(error)return alert("Room tidak ditemukan: "+error.message);
- room=code;adult=data.adult_mode;gameType=data.game;
+ room=code;adult=data.adult_mode;gameType=data.state?.game||data.game;
  await joinCommon(false);
 }
 async function joinCommon(created){
  const {data:rd,error:rerr}=await sb.from("rooms").select("*").eq("code",room).single();
  if(rerr)return alert(rerr.message);
- state=rd.state;adult=rd.adult_mode;gameType=rd.game;
+ state=rd.state;adult=rd.adult_mode;gameType=rd.state?.game||rd.game;
  await loadPlayers();
  if(players.length>=(MAX_PLAYERS[gameType]||4)&&!players.some(p=>p.id===me.id))return alert("Room penuh.");
  if(!players.some(p=>p.id===me.id)){
@@ -372,7 +403,7 @@ $("copy").onclick=()=>{const url=location.href.split("?")[0]+"?room="+room;navig
 $("leave").onclick=async()=>{
  if(channel)await sb.removeChannel(channel);
  if(me&&room)await sb.from("room_players").delete().eq("room_code",room).eq("player_id",me.id);
- room=null;me=null;players=[];state=null;channel=null;shownCardId=null;shownAnnounceId=null;lastLog=null;closeModal();show("home");$("connection").textContent="Keluar dari room";
+ room=null;me=null;players=[];state=null;channel=null;shownCardId=null;shownAnnounceId=null;lastLog=null;closeModal();show("home");applyTheme($("themeselect").value);$("connection").textContent="Keluar dari room";
 };
 $("start").onclick=async()=>{
  if(!host)return alert("Host yang memulai game.");
@@ -384,7 +415,10 @@ $("start").onclick=async()=>{
  if(gameType==="snake")state.layout=genLayout(state.settings?.eventPct??DEFAULT_PCT);
  if(gameType==="snake"){state.positions={};players.forEach(p=>state.positions[p.id]=0);state.turn=0;}
  else if(gameType==="ttt"){state.ttt=Array(9).fill("");state.tttTurn=0;state.tttMarks={};}
- else{newHangman({});}
+ else if(gameType==="hangman")newHangman({});
+ else if(gameType==="c4")newC4();
+ else if(gameType==="memory")newMemory({});
+ else if(gameType==="guess")newGuess({});
  initSessionDecks();await saveState();render();
 };
 function applyTheme(t){document.body.dataset.theme=t||"cerah"}
@@ -398,10 +432,8 @@ function render(){
  $("start").disabled=!host||state.started;
  $("start").textContent=state.started?"Game berlangsung":"▶ Mulai game";
  $("stop").classList.toggle("hidden",!(host&&state.started));
- if(!playing)renderLobby();
- else if(gameType==="snake")renderSnake();
- else if(gameType==="hangman")renderHangman();
- else renderTTT();
+ const RENDER={snake:renderSnake,hangman:renderHangman,c4:renderC4,memory:renderMemory,guess:renderGuess,ttt:renderTTT};
+ if(!playing)renderLobby();else(RENDER[gameType]||renderTTT)();
  syncModals();
 }
 
@@ -410,7 +442,7 @@ async function stopGame(){
  if(!state.started)return;
  if(!confirm("Hentikan permainan dan kembali ke menu room? Posisi dan kartu akan direset."))return;
  state.started=false;state.activeCard=null;state.announce=null;state.winner=null;state.winningLine=[];state.tttResult=null;
- state.positions={};state.turn=0;state.tttTurn=0;state.ttt=Array(9).fill("");state.tttMarks={};state.dice=null;state.layout=null;state.hm=null;
+ state.positions={};state.turn=0;state.tttTurn=0;state.ttt=Array(9).fill("");state.tttMarks={};state.dice=null;state.layout=null;state.hm=null;state.c4=null;state.mem=null;state.gs=null;
  state.log="⏹ Game dihentikan host. Kembali ke menu room.";
  busy=false;answering=false;draft=null;
  await saveState();render();
@@ -465,18 +497,16 @@ function renderHangman(){
  }).join("");
  const scores=players.map(p=>`<div class="score ${p.id===turn?.id&&!hm.over?"turn":""}"><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>${hm.scores[p.id]||0} poin</small></div>`).join("");
  const status=hm.over?(hm.result==="win"?"🏆 Kata terbongkar!":"💀 Nyawa habis"):(mine?"Giliranmu: pilih satu huruf.":`Menunggu ${escapeHtml(turn?.nick||"")} menebak.`);
- $("game").innerHTML=`
+ $("game").innerHTML=`<div class="game-layout compact"><div class="game-main"><div class="hm-word">${word}</div><div class="keyboard">${keys}</div></div><div class="game-side">
   <div class="turnbar"><div><span class="eyebrow">RONDE ${hm.round||1}</span><h3>${escapeHtml(turn?.character||"")} ${escapeHtml(hm.over?"Ronde selesai":turn?.nick||"")}</h3></div>
   <div class="legend"><span>💡 ${escapeHtml(hm.hint)}</span></div></div>
-  <div class="hm-word">${word}</div>
   <div class="hm-meta"><div class="hm-lives" title="Nyawa bersama">${lives}</div><span class="hm-status">${status}</span></div>
-  <div class="keyboard">${keys}</div>
   <div class="log">${escapeHtml(state.log||"")}</div>
   <div class="row hm-actions">
    ${hm.over&&host?`<button id="nexthm" type="button">▶ Ronde berikutnya</button>`:""}
    ${!hm.over&&host&&turn&&turn.id!==me.id?`<button id="hmskip" class="secondary force-skip" type="button">⏩ Host: lewati giliran</button>`:""}
   </div>
-  <div class="scores">${scores}</div>`;
+  <div class="scores">${scores}</div></div></div>`;
  document.querySelectorAll(".key").forEach(b=>b.onclick=()=>guessLetter(b.dataset.ch));
  if($("nexthm"))$("nexthm").onclick=nextHmRound;
  if($("hmskip"))$("hmskip").onclick=skipHmTurn;
@@ -499,13 +529,12 @@ function renderSnake(){
  }).join("");
  const spin=!!state.dice&&state.dice.id!==lastDiceId;if(spin)lastDiceId=state.dice.id;
  const label=state.activeCard?"Menunggu jawaban…":canRoll()?"🎲 Lempar dadu":`Giliran ${escapeHtml(turn?.nick||"")}`;
- $("game").innerHTML=`
+ $("game").innerHTML=`<div class="game-layout"><div class="game-main"><div class="board">${cells}</div></div><div class="game-side">
   <div class="turnbar"><div><span class="eyebrow">GILIRAN</span><h3>${escapeHtml(turn?.character||"")} ${escapeHtml(turn?.nick||"")}</h3></div>
   <div class="legend"><span>🧠 Soal</span><span>${mode==="general"?"🎯 Tantangan":mode==="pairs"?"💞 Pasangan 21+":"🔥 Tantangan 21+"}</span><span>🪜 Tangga</span><span>🐍 Ular</span></div></div>
-  <div class="board">${cells}</div>
   <div class="dicewrap"><div id="diceface" class="dice ${spin?"rolling":""}">${diceFace(state.dice?.value)}</div><div class="dice-side"><button id="dice" type="button" ${canRoll()?"":"disabled"}>${label}</button><div class="log">${escapeHtml(state.log||"Lempar dadu untuk mulai!")}</div></div></div>
   <div id="cardSlot">${state.activeCard?cardHtml(state.activeCard):""}</div>
-  <div class="scores">${players.map(p=>`<div class="score ${p.id===turnId?"turn":""}"><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>kotak ${state.positions?.[p.id]||0}</small></div>`).join("")}</div>`;
+  <div class="scores">${players.map(p=>`<div class="score ${p.id===turnId?"turn":""}"><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>kotak ${state.positions?.[p.id]||0}</small></div>`).join("")}</div></div></div>`;
  const d=$("dice");if(d)d.onclick=roll;
  bindCard($("cardSlot"));
 }
@@ -659,13 +688,12 @@ function renderTTT(){
  }
  const cells=state.ttt.map((v,i)=>`<button type="button" class="tcell ${v==="X"?"x":v==="O"?"o":""} ${wins.includes(i)?"win":""} ${i===oldest?"out":""}" data-i="${i}" ${live&&!v?"":"disabled"}>${v}</button>`).join("");
  const info=mine.length>=3?`Tanda ${sym} sudah 3. Jawaban benar berikutnya akan mengganti tanda tertua (bergaris).`:`Tanda ${sym} ${escapeHtml(turn?.nick||"")}: ${mine.length}/3`;
- $("game").innerHTML=`${banner}
+ $("game").innerHTML=`${banner}<div class="game-layout compact"><div class="game-main"><div class="ttt-wrap"><div class="ttt">${cells}</div><p class="ttt-info">${info}</p></div></div><div class="game-side">
   <div class="turnbar"><div><span class="eyebrow">GILIRAN</span><h3>${escapeHtml(turn?.character||"")} ${escapeHtml(turn?.nick||"")} <span class="sym ${sym==="X"?"x":"o"}">${sym}</span></h3></div>
   <div class="legend"><span>🧠 Jawab soal untuk memasang ${sym}</span><span>Maks. 3 tanda</span></div></div>
-  <div class="ttt-wrap"><div class="ttt">${cells}</div><p class="ttt-info">${info}</p></div>
   <div class="log">${escapeHtml(state.log||"")}</div>
   <div id="cardSlot">${state.activeCard?cardHtml(state.activeCard):""}</div>
-  ${!state.started&&host?`<div class="row"><button id="resettt" class="secondary" type="button">🔁 Rematch</button></div>`:""}`;
+  ${!state.started&&host?`<div class="row"><button id="resettt" class="secondary" type="button">🔁 Rematch</button></div>`:""}</div></div>`;
  document.querySelectorAll(".tcell").forEach(b=>b.onclick=()=>gate(+b.dataset.i));
  bindCard($("cardSlot"));
  if($("resettt"))$("resettt").onclick=resetTTT;
@@ -685,6 +713,135 @@ async function resetTTT(){
  state.ttt=Array(9).fill("");state.tttMarks={};state.tttTurn=0;state.started=true;state.winner=null;state.winningLine=[];
  state.tttResult=null;state.activeCard=null;state.announce=null;state.log="Rematch dimulai!";
  await saveState();render();
+}
+
+// ===== Panel samping umum untuk game baru =====
+function sidePanel(eyebrow,turn,extra,scores,actions){
+ return `<div class="game-side"><div class="turnbar"><div><span class="eyebrow">${eyebrow}</span><h3>${escapeHtml(turn?.character||"")} ${escapeHtml(turn?.nick||"")}</h3></div></div>${extra||""}<div class="log">${escapeHtml(state.log||"")}</div>${actions?`<div class="row hm-actions">${actions}</div>`:""}<div class="scores">${scores}</div></div>`;
+}
+const PCOL=["#e0457b","#f0b429","#12b3a6","#5b5ce6","#f97316","#84cc16"];
+// ===== Empat Berderet =====
+const C4W=7,C4H=6;
+function newC4(){
+ const prev=state.c4||{};
+ state.c4={b:Array(C4W*C4H).fill(-1),p:players.slice(0,2).map(p=>p.id),over:false,win:[],result:null,winner:null,last:-1,round:(prev.round||0)+1,scores:prev.scores||{}};
+ state.turn=(state.c4.round-1)%2;state.started=true;
+}
+function c4Win(b,i,v){
+ const r0=Math.floor(i/C4W),c0=i%C4W;
+ for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+  const cells=[i];
+  for(const sg of [1,-1]){let r=r0+dr*sg,c=c0+dc*sg;while(r>=0&&r<C4H&&c>=0&&c<C4W&&b[r*C4W+c]===v){cells.push(r*C4W+c);r+=dr*sg;c+=dc*sg}}
+  if(cells.length>=4)return cells;
+ }
+ return null;
+}
+async function c4Drop(col){
+ const g=state.c4;
+ if(!g||g.over||busy||currentTurnId()!==me?.id)return;
+ const side=g.p.indexOf(me.id);if(side<0)return;
+ let row=-1;for(let r=C4H-1;r>=0;r--)if(g.b[r*C4W+col]<0){row=r;break}
+ if(row<0)return;
+ busy=true;
+ try{
+  const i=row*C4W+col;g.b[i]=side;g.last=i;
+  const w=c4Win(g.b,i,side);
+  if(w){g.over=true;g.win=w;g.result="win";g.winner=me.id;g.scores[me.id]=(g.scores[me.id]||0)+1;state.log=`🏆 ${me.nick} berhasil menyejajarkan empat!`;SFX.play("win");}
+  else if(g.b.every(x=>x>=0)){g.over=true;g.result="draw";state.log="🤝 Papan penuh, seri!";}
+  else{state.turn=(state.turn+1)%players.length;state.log=`${me.nick} menjatuhkan bidak di kolom ${col+1}.`;SFX.play("tick");}
+  await saveState();
+ }finally{busy=false;render();}
+}
+async function nextC4(){if(!host||!state.c4?.over)return;newC4();state.log="Ronde baru dimulai!";await saveState();render();}
+function renderC4(){
+ const g=state.c4;if(!g){$("game").innerHTML="";return}
+ const turn=playerById(currentTurnId()),mine=!g.over&&turn?.id===me.id;
+ const cells=g.b.map((v,i)=>`<button type="button" class="c4cell" data-c="${i%C4W}" ${mine?"":"disabled"} aria-label="Kolom ${i%C4W+1}"><span class="disc ${v<0?"":"p"+v} ${g.win.includes(i)?"win":""} ${i===g.last&&!g.over?"last":""}"></span></button>`).join("");
+ const sc=g.p.map((id,k)=>`<div class="score ${!g.over&&id===turn?.id?"turn":""}"><span class="dot p${k}"></span><b>${escapeHtml(nickOf(id))}</b><small>${g.scores[id]||0} menang</small></div>`).join("");
+ const status=g.over?(g.result==="win"?`🏆 ${escapeHtml(nickOf(g.winner))} menang ronde ini!`:"🤝 Seri"):(mine?"Giliranmu: pilih kolom untuk menjatuhkan bidak.":`Menunggu ${escapeHtml(turn?.nick||"")}…`);
+ $("game").innerHTML=`<div class="game-layout compact"><div class="game-main"><div class="c4board">${cells}</div></div>${sidePanel("RONDE "+g.round,turn,`<p class="summary">${status}</p>`,sc,g.over&&host?`<button id="nextc4" type="button">▶ Ronde berikutnya</button>`:"")}</div>`;
+ document.querySelectorAll(".c4cell").forEach(b=>b.onclick=()=>c4Drop(+b.dataset.c));
+ if($("nextc4"))$("nextc4").onclick=nextC4;
+}
+// ===== Kartu Memori =====
+const MEM_POOL=["🐶","🐱","🦊","🐼","🐸","🦁","🐙","🦋","🍎","🍕","🍩","🍓","🚀","🎲","🎸","⚽","🌈","🔥","🍄","🐢","🌵","🍉","🎧","🧸"];
+function newMemory(scores){
+ const pairs=shuffle(MEM_POOL.slice()).slice(0,10),sc={};
+ players.forEach(p=>sc[p.id]=(scores&&scores[p.id])||0);
+ state.mem={cards:shuffle([...pairs,...pairs]),open:[],done:{},scores:sc,over:false,round:(state.mem?.round||0)+1};
+ state.turn=0;state.started=true;
+}
+async function memFlip(i){
+ let m=state.mem;
+ if(!m||m.over||busy||currentTurnId()!==me?.id||m.done[i]!=null||m.open.includes(i)||m.open.length>=2)return;
+ busy=true;
+ try{
+  m.open.push(i);SFX.play("tick");await saveState();render();
+  if(m.open.length===2){
+   const [a,b]=m.open,hit=m.cards[a]===m.cards[b];
+   await delay(hit?650:1250);
+   m=state.mem;if(!m||m.over)return;
+   if(hit){
+    m.done[a]=m.done[b]=me.id;m.scores[me.id]=(m.scores[me.id]||0)+1;state.log=`✅ ${me.nick} menemukan pasangan ${m.cards[a]}! Boleh lanjut.`;
+    if(Object.keys(m.done).length===m.cards.length){
+     m.over=true;const top=Math.max(...Object.values(m.scores)),ws=players.filter(p=>m.scores[p.id]===top);
+     state.log=ws.length>1?`🤝 Seri! ${ws.map(p=>p.nick).join(" & ")} sama-sama ${top} pasang.`:`🏆 ${ws[0].nick} menang dengan ${top} pasang!`;
+    }
+   }else{state.turn=(state.turn+1)%players.length;state.log=`❌ ${me.nick} belum beruntung. Giliran berikutnya.`;}
+   m.open=[];await saveState();
+  }
+ }finally{busy=false;render();}
+}
+async function nextMemory(){if(!host||!state.mem?.over)return;newMemory(state.mem.scores);state.log="Ronde baru dimulai!";await saveState();render();}
+async function skipMemTurn(){
+ if(!host||!state.mem||state.mem.over||busy)return;
+ state.mem.open=[];state.turn=(state.turn+1)%players.length;state.log=`⏩ Host melewati giliran.`;await saveState();render();
+}
+function renderMemory(){
+ const g=state.mem;if(!g){$("game").innerHTML="";return}
+ const turn=playerById(currentTurnId()),mine=!g.over&&turn?.id===me.id&&g.open.length<2;
+ const idx=id=>Math.max(0,players.findIndex(p=>p.id===id));
+ const cells=g.cards.map((c,i)=>{const o=g.done[i],up=o!=null||g.open.includes(i);
+  return `<button type="button" class="memcard ${up?"up":""}" ${o!=null?`style="--oc:${PCOL[idx(o)%6]}"`:""} data-i="${i}" ${mine&&!up?"":"disabled"}>${up?c:"❔"}</button>`}).join("");
+ const sc=players.map(p=>`<div class="score ${!g.over&&p.id===turn?.id?"turn":""}"><span class="dot" style="background:${PCOL[idx(p.id)%6]}"></span><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>${g.scores[p.id]||0} pasang</small></div>`).join("");
+ const status=g.over?"Semua pasangan ditemukan!":(turn?.id===me.id?"Giliranmu: buka dua kartu.":`Menunggu ${escapeHtml(turn?.nick||"")}…`);
+ $("game").innerHTML=`<div class="game-layout compact"><div class="game-main"><div class="memgrid">${cells}</div></div>${sidePanel("RONDE "+g.round,turn,`<p class="summary">${status}</p>`,sc,(g.over&&host?`<button id="nextmem" type="button">▶ Ronde berikutnya</button>`:"")+(!g.over&&host&&turn&&turn.id!==me.id?`<button id="memskip" class="secondary force-skip" type="button">⏩ Host: lewati giliran</button>`:""))}</div>`;
+ document.querySelectorAll(".memcard").forEach(b=>b.onclick=()=>memFlip(+b.dataset.i));
+ if($("nextmem"))$("nextmem").onclick=nextMemory;
+ if($("memskip"))$("memskip").onclick=skipMemTurn;
+}
+// ===== Tebak Angka =====
+function newGuess(scores){
+ const sc={};players.forEach(p=>sc[p.id]=(scores&&scores[p.id])||0);
+ state.gs={secret:1+Math.floor(Math.random()*100),lo:1,hi:100,hist:[],scores:sc,over:false,winner:null,round:(state.gs?.round||0)+1};
+ state.turn=0;state.started=true;
+}
+async function submitGuess(){
+ const g=state.gs;if(!g||g.over||busy||currentTurnId()!==me?.id)return;
+ const n=parseInt($("guessInput").value,10);
+ if(!Number.isInteger(n)||n<g.lo||n>g.hi)return alert(`Masukkan angka antara ${g.lo} dan ${g.hi}.`);
+ busy=true;
+ try{
+  g.hist.push({by:me.id,n});
+  if(n===g.secret){g.over=true;g.winner=me.id;g.scores[me.id]=(g.scores[me.id]||0)+1;state.log=`🏆 ${me.nick} menebak angka ${n} dengan benar!`;SFX.play("win");}
+  else{if(n<g.secret)g.lo=n+1;else g.hi=n-1;state.log=`${me.nick} menebak ${n}: ${n<g.secret?"terlalu kecil 🔼":"terlalu besar 🔽"}`;state.turn=(state.turn+1)%players.length;}
+  await saveState();
+ }finally{busy=false;render();}
+}
+async function nextGuess(){if(!host||!state.gs?.over)return;newGuess(state.gs.scores);state.log="Ronde baru dimulai!";await saveState();render();}
+async function skipGuessTurn(){if(!host||!state.gs||state.gs.over||busy)return;state.turn=(state.turn+1)%players.length;state.log="⏩ Host melewati giliran.";await saveState();render();}
+function renderGuess(){
+ const g=state.gs;if(!g){$("game").innerHTML="";return}
+ const keep=$("guessInput")?.value||"";
+ const turn=playerById(currentTurnId()),mine=!g.over&&turn?.id===me.id;
+ const hist=g.hist.slice(-14).reverse().map(h=>`<span class="gchip ${h.n<g.lo?"lo":h.n>g.hi?"hi":""}">${escapeHtml(nickOf(h.by))}: <b>${h.n}</b></span>`).join("")||`<span class="muted small">Belum ada tebakan.</span>`;
+ const sc=players.map(p=>`<div class="score ${!g.over&&p.id===turn?.id?"turn":""}"><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>${g.scores[p.id]||0} poin</small></div>`).join("");
+ const main=g.over?`<div class="gbig">🎯 ${g.secret}</div><p class="summary">${escapeHtml(nickOf(g.winner))} menebak dengan benar!</p>`
+  :`<div class="gbig"><small>Angka rahasia ada di antara</small>${g.lo} – ${g.hi}</div>${mine?`<div class="guess-row"><input id="guessInput" type="number" inputmode="numeric" min="${g.lo}" max="${g.hi}" placeholder="Tebakanmu" value="${escapeHtml(keep)}"><button id="guessBtn" type="button">Tebak</button></div>`:`<p class="summary">Menunggu ${escapeHtml(turn?.nick||"")} menebak…</p>`}`;
+ $("game").innerHTML=`<div class="game-layout compact"><div class="game-main"><div class="guess-card">${main}<div class="ghist">${hist}</div></div></div>${sidePanel("RONDE "+g.round,turn,"",sc,(g.over&&host?`<button id="nextguess" type="button">▶ Ronde berikutnya</button>`:"")+(!g.over&&host&&turn&&turn.id!==me.id?`<button id="guessskip" class="secondary force-skip" type="button">⏩ Host: lewati giliran</button>`:""))}</div>`;
+ if($("guessBtn")){$("guessBtn").onclick=submitGuess;$("guessInput").onkeydown=e=>{if(e.key==="Enter")submitGuess()};if(keep)$("guessInput").focus();}
+ if($("nextguess"))$("nextguess").onclick=nextGuess;
+ if($("guessskip"))$("guessskip").onclick=skipGuessTurn;
 }
 
 // ===== Start-up =====

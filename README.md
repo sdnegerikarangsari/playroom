@@ -1,4 +1,18 @@
-# PLAYROOM Multiplayer — Update 7
+# PLAYROOM Multiplayer — Update 12
+
+## Pembaruan
+- **Karakter bertumpuk diperbaiki.** Penyebabnya: daftar emoji berisi gabungan palsu seperti "🧑‍🎮" yang tampil sebagai dua gambar. Gabungan tidak valid dibuang, duplikat dihapus, dan aplikasi menyaring otomatis emoji yang di perangkat pemain tampil lebih dari satu gambar.
+- **Tema Sensual 🌹** (merah anggur, rose, emas hangat). Bisa dipilih di beranda saat membuat room dan di pengaturan room. Otomatis disarankan saat Mode pasangan 21+ dinyalakan.
+- **Tata letak lebar untuk laptop/desktop:** papan di kiri, panel giliran/dadu/kartu/skor di kanan, ukuran papan menyesuaikan tinggi layar. Lobi pengaturan & profil kini berdampingan. Di HP tetap satu kolom.
+- **Error `rooms_game_check` diperbaiki.** Jalankan `update_games.sql` sekali di Supabase SQL Editor. Jika belum dijalankan, aplikasi tetap bekerja (jenis game disimpan di state) dan menampilkan pengingat di pengaturan host.
+- **3 game baru:** 🔴 Empat Berderet (2 pemain), 🃏 Kartu Memori (2–6), 🔢 Tebak Angka (2–6). Semua dengan ronde berulang dan skor tersimpan.
+- Perbaikan CSS: beberapa warna latar kartu sebelumnya tidak valid (`var(--card)7d6`) dan sudah dibetulkan.
+
+## Wajib
+Jalankan `update_games.sql` (menggantikan `update_hangman.sql`).
+
+---
+## Update 7 dan sebelumnya
 
 ## Pembaruan utama
 - **Tampilan dikreasikan ulang**: skala huruf dan ukuran elemen dibuat konsisten, papan permainan tidak lagi terlalu besar, dan pemilih karakter berupa ubin yang jelas di desktop maupun HP.

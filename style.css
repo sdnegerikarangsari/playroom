@@ -11,7 +11,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;font:15px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
  background:radial-gradient(900px 420px at 0% -8%,#c9d3ff66,transparent 60%),radial-gradient(700px 420px at 100% 0%,#b8f3ea66,transparent 55%),var(--bg);background-attachment:fixed}
-#app{max-width:1080px;margin:0 auto;padding:18px 20px 8px}
+#app{max-width:1500px;margin:0 auto;padding:18px 20px 8px}
 main{margin:0}
 .hidden{display:none!important}
 p{color:var(--muted);margin:.3em 0}
@@ -120,7 +120,7 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px #5b5ce62
 .waiting{background:#effaf8;border:1px solid #bdeee8}
 .waiting p{color:var(--ink);margin:.2em 0}
 .badge{padding:3px 10px;border-radius:999px;background:#ffedd5;color:#9a3412;font-weight:800;font-size:.78rem}
-.winner-banner{background:var(--card)7d6;border:1px solid #f5d76e;color:#6b4a00;border-radius:var(--r-md);padding:12px 16px;font-weight:900;margin:8px 0 12px;text-align:center}
+.winner-banner{background:#fff7d6;border:1px solid #f5d76e;color:#6b4a00;border-radius:var(--r-md);padding:12px 16px;font-weight:900;margin:8px 0 12px;text-align:center}
 
 /* ===== Area permainan ===== */
 #game{margin-top:6px}
@@ -169,7 +169,7 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px #5b5ce62
 
 /* Kartu soal & tantangan */
 .qcard{margin:10px 0;border-radius:var(--r-lg);padding:18px;background:var(--card);border:1px solid #d7dcff;box-shadow:var(--shadow);animation:pop .3s ease-out}
-.qcard.challenge{border-color:#f5c2dc;background:var(--card)afd}
+.qcard.challenge{border-color:#f5c2dc;background:#fffafd}
 .qcard.in-modal{border:0;box-shadow:none;padding:0;animation:none;background:none}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .chip{background:var(--brand);color:#fff;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:900}
@@ -184,7 +184,7 @@ input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 4px #5b5ce62
 .letter{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:#eceeff;color:var(--brand);font-weight:900;font-size:.8rem}
 .option .letter{background:#e5e9f2;color:#64748b}
 .challenge-text{font-size:1.05rem;font-weight:800;line-height:1.4;padding:2px 0}
-.challenge-card{border:1px solid #f5c2dc;background:var(--card)5fa;padding:14px;border-radius:var(--r-md);font-size:1rem;font-weight:800;margin:12px 0}
+.challenge-card{border:1px solid #f5c2dc;background:#fff5fa;padding:14px;border-radius:var(--r-md);font-size:1rem;font-weight:800;margin:12px 0}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .acts button{flex:1 1 auto}
 .card-note{font-size:.84rem;margin:12px 0 0}
@@ -287,3 +287,90 @@ body[data-theme="malam"] .cell{background:#fff}
 .hm-actions{margin:4px 0 6px}
 .hm-actions:empty{display:none}
 @media(max-width:600px){.keyboard{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}.key{height:38px;font-size:.92rem}.hm-slot{min-width:28px;height:40px;font-size:1.25rem}}
+
+/* ===== Tata letak lebar (laptop/desktop): papan di kiri, panel di kanan ===== */
+#home{max-width:1120px;margin:0 auto}
+.player .token,.pip,.char-option{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:nowrap}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.game-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.game-side .turnbar{margin:0}
+.game-side .qcard{margin:0}
+.game-side .scores{margin:0}
+.game-side .dicewrap{margin:0}
+.game-layout .board{margin:6px auto 0;max-width:min(100%,760px)}
+.lobby-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.lobby-grid>.settings-card,.lobby-grid>.lobby-edit{margin:12px 0 0;max-width:none}
+.lobby-grid .settings-card select,.lobby-grid .settings-card label.field,.lobby-grid .lobby-edit input{max-width:none}
+@media(min-width:1000px){
+ .game-layout{--mainw:clamp(520px,calc(100vh - 250px),900px);grid-template-columns:minmax(0,var(--mainw)) minmax(330px,480px);justify-content:center;gap:28px}
+ .game-layout.compact{--mainw:clamp(440px,calc(100vh - 260px),680px)}
+ .game-layout .board{width:100%;max-width:none;margin:0}
+ .game-layout .qcard .options{grid-template-columns:1fr}
+}
+@media(max-width:999px){.lobby-grid{grid-template-columns:1fr}}
+
+/* Empat Berderet */
+.c4board{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px;border-radius:var(--r-lg);background:#2a4bd7;box-shadow:inset 0 -6px 0 #1d37a3,var(--shadow);width:100%;max-width:640px;margin:0 auto}
+.c4cell{aspect-ratio:1/1;padding:0;border-radius:50%;background:#1b2a7a;border:0;box-shadow:inset 0 3px 6px #0006;display:grid;place-items:center}
+.c4cell:not(:disabled):hover{background:#243a9e;transform:none;filter:none}
+.c4cell:disabled{opacity:1;cursor:default;transform:none;filter:none;box-shadow:inset 0 3px 6px #0006}
+.disc{width:84%;height:84%;border-radius:50%;background:transparent;display:block}
+.disc.p0{background:radial-gradient(circle at 35% 30%,#ff8aa5,#e11d48 70%)}
+.disc.p1{background:radial-gradient(circle at 35% 30%,#fff2a6,#f5b800 70%)}
+.disc.win{outline:4px solid #fff;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.disc.last{animation:pop .35s ease-out}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none}
+.dot.p0{background:#e11d48}.dot.p1{background:#f5b800}
+/* Kartu Memori */
+.memgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;max-width:640px;margin:0 auto}
+.memcard{aspect-ratio:1/1;padding:0;border-radius:var(--r-md);font-size:clamp(1.6rem,4.6vw,2.8rem);line-height:1;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0;display:grid;place-items:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.memcard.up{background:var(--card);border:3px solid var(--oc,var(--brand));animation:pop .25s ease-out}
+.memcard:disabled{opacity:1;cursor:default;transform:none;filter:none}
+.memcard:not(:disabled):hover{transform:translateY(-2px)}
+/* Tebak Angka */
+.guess-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 22px;box-shadow:var(--shadow);text-align:center;width:100%;max-width:640px;margin:0 auto}
+.gbig{font-size:clamp(2.6rem,7vw,4.4rem);font-weight:900;line-height:1.1;color:var(--brand);letter-spacing:-1px}
+.gbig small{display:block;font-size:.9rem;letter-spacing:0;color:var(--muted);font-weight:800;margin-bottom:6px}
+.guess-row{display:flex;gap:10px;justify-content:center;margin:18px auto 6px;max-width:380px}
+.guess-row input{font-size:1.4rem;text-align:center}
+.ghist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.gchip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
+.gchip.lo,.gchip.hi{opacity:.55}
+@media(max-width:600px){.c4board{gap:4px;padding:6px}.memgrid{gap:6px}}
+
+/* ===== Tema Sensual (romantis, gelap hangat) ===== */
+body[data-theme="sensual"]{--bg:#17080f;--ink:#fbe9f0;--muted:#cfa0b5;--card:#2a1020;--line:#55233c;--soft:#351628;--brand:#e5457f;--brand2:#e0a96d;--pink:#ff7fae;--gold:#f3bf82;
+ background:radial-gradient(900px 520px at 0% -8%,#9d1f5566,transparent 60%),radial-gradient(800px 520px at 100% 0%,#6a1b5a66,transparent 55%),radial-gradient(900px 420px at 50% 115%,#b4381f33,transparent 60%),var(--bg)}
+body[data-theme="sensual"] h1 span{background:linear-gradient(90deg,#ff7fae,#f3bf82);-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-theme="sensual"] .eyebrow,body[data-theme="sensual"] .roomcode{background:#4a1b34;color:#ffc4da}
+body[data-theme="sensual"] .brandicon{background:linear-gradient(135deg,#e5457f,#8e1d4f);box-shadow:0 8px 20px -8px #e5457f}
+body[data-theme="sensual"] button{box-shadow:0 8px 18px -8px #e5457f}
+body[data-theme="sensual"] button.secondary{background:var(--card);color:var(--ink);box-shadow:none}
+body[data-theme="sensual"] button.secondary:hover{background:var(--soft)}
+body[data-theme="sensual"] .card,body[data-theme="sensual"] .settings-card,body[data-theme="sensual"] .lobby-edit,body[data-theme="sensual"] .player,body[data-theme="sensual"] .games article,body[data-theme="sensual"] .qcard,body[data-theme="sensual"] .guess-card{box-shadow:0 1px 2px #0006,0 16px 40px -18px #e5457f66}
+body[data-theme="sensual"] .player.turn,body[data-theme="sensual"] .score.turn{border-color:var(--pink);box-shadow:0 0 0 3px #ff7fae2e,0 0 22px -4px #ff7fae66}
+body[data-theme="sensual"] .legend span,body[data-theme="sensual"] .score,body[data-theme="sensual"] .connection,body[data-theme="sensual"] .layout-preview span,body[data-theme="sensual"] .gchip{background:var(--card)}
+body[data-theme="sensual"] .char-option{background:var(--card);color:var(--ink);border-color:var(--line)}
+body[data-theme="sensual"] .char-option:hover,body[data-theme="sensual"] .char-option.selected{background:#4a1b34;border-color:var(--pink)}
+body[data-theme="sensual"] .answer:hover{background:#3d1830}
+body[data-theme="sensual"] .letter{background:#4a1b34;color:#ffc4da}
+body[data-theme="sensual"] .option{background:var(--soft)}
+body[data-theme="sensual"] .waiting{background:#2c1224;border-color:#6b2a4a}
+body[data-theme="sensual"] .winner-banner{background:#3a1a26;color:#ffd9a8;border-color:#a8683d}
+body[data-theme="sensual"] .qcard.challenge,body[data-theme="sensual"] .challenge-card{background:#3a1429;border-color:#8a2c5a}
+body[data-theme="sensual"] .board,body[data-theme="sensual"] .ttt{background:#0e0409}
+body[data-theme="sensual"] .cell{background:#f8e6ee}
+body[data-theme="sensual"] .cell.quiz{background:#f3dcea}
+body[data-theme="sensual"] .cell.challenge{background:#ffc8dc}
+body[data-theme="sensual"] .cell.challenge.adult{background:#f9a8c6}
+body[data-theme="sensual"] .cell.challenge.pairs{background:#f58bb4}
+body[data-theme="sensual"] .cell.ladder{background:#ffe6bf}
+body[data-theme="sensual"] .cell.snake{background:#e3b3c8}
+body[data-theme="sensual"] .cell.finish{background:#ffdf9c}
+body[data-theme="sensual"] .tcell{background:#f8e6ee}
+body[data-theme="sensual"] .tcell.out{background:#e5d0da}
+body[data-theme="sensual"] .dice{background:#f8e6ee}
+body[data-theme="sensual"] .key.hit{background:#14391f;border-color:#2f7d4a;color:#a7f3c0}
+body[data-theme="sensual"] .key.miss{background:#4a1626;border-color:#8a2c4a;color:#ffb3c8}
+body[data-theme="malam"] .key.hit{background:#14391f;border-color:#2f7d4a;color:#a7f3c0}
+body[data-theme="malam"] .key.miss{background:#3b1626;border-color:#7a2c4a;color:#ffb3c8}
