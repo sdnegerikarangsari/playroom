@@ -1,3 +1,9 @@
+# PLAYROOM Multiplayer — Update 17
+
+- **Mode papan Ular Tangga**: ⚡ Cepat (40 kotak), 🚶 Sedang (75 kotak), 🏁 Penuh (100 kotak, default). Dipilih host di pengaturan room. Jumlah tangga/ular, kotak soal/tantangan, dan finis menyesuaikan ukuran papan.
+- **Refresh tidak lagi memutus permainan**: sesi pemain disimpan di browser dan otomatis tersambung kembali ke room. Status host dibaca dari database.
+
+---
 # PLAYROOM Multiplayer — Update 16
 
 - **Dadu lebih beranimasi** (Ular Tangga): dadu melambung, berputar 3D, memantul tiga kali dengan bayangan, angkanya berganti-ganti cepat selama ±1,2 detik, lalu mendarat dengan efek "pop" dan baru pion berjalan. Suara kocokan dadu diperpanjang. Animasi tampil di semua pemain.

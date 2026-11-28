@@ -385,3 +385,8 @@ body[data-theme="sensual"] .dice{background:#f8e6ee}
  .dicestage .pipgrid{width:40px;height:40px;gap:4px}.dicestage .pipgrid i{width:9px;height:9px}
  .diceshadow{width:40px;margin-left:-20px}
 }
+
+/* Mode papan: papan 15 kolom (mode Sedang) bisa digeser di layar sempit */
+.boardwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.board.wide{min-width:560px}
+@media (min-width:900px){.board.wide{min-width:0}}
