@@ -386,7 +386,14 @@ body[data-theme="sensual"] .dice{background:#f8e6ee}
  .diceshadow{width:40px;margin-left:-20px}
 }
 
-/* Mode papan: papan 15 kolom (mode Sedang) bisa digeser di layar sempit */
-.boardwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.board.wide{min-width:560px}
-@media (min-width:900px){.board.wide{min-width:0}}
+/* ===== Perang Artileri ===== */
+.pw-stage{position:relative;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);background:#0b1020}
+.pw-canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;touch-action:none;cursor:crosshair}
+.pw-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.pw-controls select{width:auto;min-width:190px}
+.pw-btn{width:58px;height:50px;padding:0;font-size:1.3rem}
+.pw-hint{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+.pw-timer{font-weight:900;font-size:1.15rem;color:var(--brand)}
+@media(max-width:600px){.pw-controls select{min-width:0;flex:1 1 100%}.pw-btn{width:52px;height:46px}}
+/* Perang: kanvas dibuat lebih besar di layar lebar */
+@media(min-width:1000px){.game-layout:has(.pw-stage){--mainw:clamp(560px,calc(100vh - 150px),1000px)}}
