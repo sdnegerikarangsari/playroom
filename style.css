@@ -397,3 +397,10 @@ body[data-theme="sensual"] .dice{background:#f8e6ee}
 @media(max-width:600px){.pw-controls select{min-width:0;flex:1 1 100%}.pw-btn{width:52px;height:46px}}
 /* Perang: kanvas dibuat lebih besar di layar lebar */
 @media(min-width:1000px){.game-layout:has(.pw-stage){--mainw:clamp(560px,calc(100vh - 150px),1000px)}}
+
+/* Mode solo (lawan bot) */
+.solo-box{margin:14px 0 6px;padding:12px;border:1px dashed var(--line,#8886);border-radius:var(--r-lg,14px);display:grid;gap:10px;background:color-mix(in srgb,var(--brand,#6366f1) 7%,transparent)}
+.solo-head{display:grid;gap:2px}.solo-head small{color:var(--muted)}
+.solo-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.solo-row select:disabled{opacity:.7}
+.adult-only{display:none!important}body.adult-ok .adult-only{display:revert!important}body.adult-ok label.adult-only{display:flex!important}

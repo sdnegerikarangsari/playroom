@@ -28,7 +28,7 @@
       <div class="hero">
         <span class="eyebrow">MULTIPLAYER • PARTY GAME</span>
         <h1>Main bareng,<br><span>seru bersama.</span></h1>
-        <p>Buat room, ajak teman, lalu pilih permainanmu.</p>
+        <p>Buat room, ajak teman, atau main sendiri melawan bot.</p>
       </div>
 
       <div class="home-grid">
@@ -50,6 +50,14 @@
               <button id="join" class="secondary" type="button">Gabung</button>
             </div>
           </div>
+          <div class="solo-box">
+            <div class="solo-head"><b>🤖 Main sendiri</b><small>Lawan bot, tanpa teman & tanpa internet.</small></div>
+            <div class="solo-row">
+              <select id="botcount" aria-label="Jumlah bot"></select>
+              <select id="botlevel" aria-label="Level bot"></select>
+            </div>
+            <button id="solo" type="button">🤖 Main lawan bot</button>
+          </div>
 
           <h3 class="card-title">3. Pengaturan awal</h3>
           <label class="field">Tema tampilan
@@ -57,7 +65,7 @@
               <option value="cerah">☀️ Cerah</option>
               <option value="senja">🌅 Senja (hangat)</option>
               <option value="malam">🌙 Malam (gelap)</option>
-              <option value="sensual">🌹 Sensual (romantis)</option>
+              <option value="sensual" class="adult-only">🌹 Sensual (romantis)</option>
             </select>
           </label>
           <label class="field">Jenis game
@@ -69,11 +77,11 @@
               <option value="O">O (pink)</option>
             </select>
           </label>
-          <label class="check">
+          <label class="check adult-only">
             <input type="checkbox" id="adultmode">
             <span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span>
           </label>
-          <label class="check">
+          <label class="check adult-only">
             <input type="checkbox" id="pairmode">
             <span><b>Mode pasangan 21+</b><small>Untuk pasangan dewasa yang sama-sama setuju. Hanya aktif jika mode 21+ menyala.</small></span>
           </label>

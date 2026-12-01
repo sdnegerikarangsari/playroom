@@ -1,9 +1,9 @@
 // Konfigurasi Supabase tetap di sini: jangan ubah URL/key yang telah Anda pasang.
 const SUPABASE_URL="https://kbctgifiumfjzaoefyqd.supabase.co", SUPABASE_ANON_KEY="sb_publishable_PCnqYdqfmWSurwe0VL4CpA_OSsiCdbd";
 const configured=!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("PASTE_");
-const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const sb=configured&&typeof supabase!=="undefined"?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 let draft=null,lastLog=null,lastDiceId=null;
-let room=null,me=null,channel=null,players=[],state=null,adult=false,gameType="snake",host=false,selectedChar="🐸",busy=false,answering=false,shownCardId=null,shownAnnounceId=null;
+let solo=false,room=null,me=null,channel=null,players=[],state=null,adult=false,gameType="snake",host=false,selectedChar="🐸",busy=false,answering=false,shownCardId=null,shownAnnounceId=null;
 const CHARS=["🐸","🐼","🦊","🐵","🐰","🐲","🐥","🐙","🐯","🦁","🐨","🐻","🐻‍❄️","🐮","🐷","🐭","🐹","🐱","🐶","🐺","🦝","🦄","🐴","🦓","🦒","🦔","🐢","🐍","🦎","🐊","🦖","🦕","🐳","🐬","🦈","🐠","🐡","🦀","🦞","🦋","🐝","🐞","🦉","🦅","🦜","🦩","🦚","🐧","🐤","🦢","🦭","🐘","🦛","🦏","🦘","🦥","🦦","🦫","🐿️","🌵","🍄","🌈","⭐","🌙","🔥","⚡","🎮","👾","🤖","👻","💀","🎃","😎","🥷","🧙","🧛","🧟","🦸","🦹","🧑‍🚀","🧑‍🎤","🧑‍🎨","🧑‍🍳","🧑‍🔬","🧑‍💻","🧑‍🚒","🧑‍🎓","🧑‍⚖️","🧑‍🌾","🧑‍🏫","🧑‍🔧","🧑‍🚴","🧑‍🎮","👑","💎","🎯","🚀","🏆","🧸","🍀","🌻","🍉","🍓","🍒","🥑","🧋","🍕","🍩","🧁","🎵","🎸","🎧","📚","🛸","🏹","🦾","🧿","🪄","💫","🪷","🦜","🪼","🐾","🦇","🪻","🪸"];
 CHARS.push(..."🐉 🐈‍⬛ 🦤 🦣 🦆 🦃 🐓 🐣 🦗 🪳 🕷️ 🦂 🐌 🪱 🦟 🪰 🪲 🦐 🦑 🦪 🪇 🪁 🎲 🧩 🎭 🎨 🎹 🎤 🎻 🎺 🥁 🪘 🎙️ 📷 💡 🪐 ☄️ 🌟 🌤️ 🌊 ❄️ ☃️ 🌪️ 🌱 🌳 🌴 🌾 🌷 🌹 🌸 🌼 🪴 🧃 🍿 🍔 🌮 🍟 🍜 🍣 🍰 🍪 🍫 🍦 🥤 🧉 🍵 🥨 🧀 🥞 🧇 🍯 🫐 🥝 🍍 🥥 🥭 🍋 🍑 🍌 🍇 🥕 🌽 🥦 🍆 🫑 🥔 🧄 🧅 🧊 🛹 🚲 🛵 🚗 🚕 🚙 🚌 🚎 🚓 🚑 🚒 🚜 🚂 🚁 ✈️ 🚤 ⛵ 🚢 🗼 🏰 🏯 🏟️ 🎡 🎢 🏖️ 🏕️ ⛺ 🏔️ 🌋 🏝️ 🏜️ 🏠 🏢 🏫 🏥 🏪 🏭 🗽 🗿 🎪 🎠 🎟️ 🪅 🪩 🪆 🧵 🧶 🪡 🧢 👒 🎩 🪖 ⛑️ 🦺 🥽 🕶️ 👓 🧤 🧣 🧥 👗 👘 🥻 🩱 🩳 👔 👕 👚 👟 🥾 🛼 🩰 🧑‍🦽 🧑‍🦼 🧑‍🦯 🧑‍🍼 🧑‍🦳 🧑‍🦱 🧑‍🦰 🧑‍🦲 🧑‍🦻 🧑‍⚕️ 🧑‍✈️ 🧑‍🏭 🧑‍💼 🧑‍🏋️ 🧑‍🤸 🧑‍🏄 🧑‍🧗 🧑‍⛷️ 🧑‍🎿 🧑‍🤿 🧑‍🚣 🧑‍🛼 🧑‍🏌️ 🧑‍🎾 🧑‍🏀 🧑‍⚽ 🧑‍🏈 🧑‍🏉 🧑‍🎳 🧑‍🎬 🧑‍🎼 🧑‍🎧 🧑‍📷 🧑‍📚 🧑‍💡 🧑‍🔮 🧑‍🪄 🧑‍🧿 🧑‍🐉 🧑‍🦋 🧑‍🐾 🧑‍🌈 🧑‍🔥 🧑‍⚡ 🧑‍🌙 🧑‍⭐ 🧑‍💎 🧑‍🏆".split(" "));
 (function cleanChars(){
@@ -160,10 +160,12 @@ const GAMES=[
  {id:"perang",icon:"🎯",name:"Perang Artileri",desc:"2 pemain • bergiliran • bidik, tembak, hancurkan lawan • yang terkena kena tantangan 21+",max:2},
  {id:"guess",icon:"🔢",name:"Tebak Angka",desc:"2–6 pemain • cari angka rahasia 1–100 • pemberi jalan kemenangan kena tantangan 21+",max:6}
 ];
+const isBot=id=>String(id||"").startsWith("bot-");
 const GAME_BY=Object.fromEntries(GAMES.map(g=>[g.id,g])),MAX_PLAYERS=Object.fromEntries(GAMES.map(g=>[g.id,g.max]));
 // Jika constraint database lama belum diperbarui, jenis game asli disimpan di state dan kolom game diisi nilai lama.
 let legacyDb=false;const LEGACY_GAMES=["snake","ttt"];
 async function writeRoom(fields){
+ if(solo)return{error:null};
  let r=await sb.from("rooms").update(fields).eq("code",room);
  if(r.error&&/game_check/.test(r.error.message)&&fields.game&&!LEGACY_GAMES.includes(fields.game)){legacyDb=true;r=await sb.from("rooms").update({...fields,game:"snake"}).eq("code",room);}
  return r;
@@ -285,8 +287,9 @@ function updatePlayers(){
   let st,cls="";
   if(state?.started){st=turn?"Giliran":"Bermain";cls=turn?"live":"";}
   else st=state?.ready?.[p.id]?"Siap":"Belum siap";
+  const bt=isBot(p.id)?' <i class="you">bot</i>':"";
   const sym=gameType==="ttt"&&state?.symbols?.[p.id]?`<b class="sym ${state.symbols[p.id]==="X"?"x":"o"}">${state.symbols[p.id]}</b>`:"";
-  return `<div class="player ${turn?"turn":""}"><span class="token">${escapeHtml(p.character||"🎮")}</span><div class="player-meta"><b>${escapeHtml(p.nick)}${p.id===me?.id?' <i class="you">kamu</i>':""}</b><span class="pstate ${cls}">${i===0?"Host · ":""}${st}</span></div>${sym}</div>`;
+  return `<div class="player ${turn?"turn":""}"><span class="token">${escapeHtml(p.character||"🎮")}</span><div class="player-meta"><b>${escapeHtml(p.nick)}${p.id===me?.id?' <i class="you">kamu</i>':""}${bt}</b><span class="pstate ${cls}">${i===0?(solo?"":"Host · "):""}${st}</span></div>${sym}</div>`;
  }).join("");
 }
 function renderCharacters(){
@@ -300,8 +303,26 @@ function renderCharacters(){
 }
 renderCharacters();
 $("gameselect").innerHTML=GAMES.map(g=>`<option value="${g.id}">${g.icon} ${g.name}</option>`).join("");
-$("gamesList").innerHTML=GAMES.map(g=>`<article><div class="gameicon">${g.icon}</div><h2>${g.name}</h2><p>${g.desc}</p></article>`).join("");
+// Mode 21+ disamarkan: tersembunyi sampai ikon dadu di pojok kiri atas diketuk 5 kali (ketuk 5 kali lagi untuk menyembunyikan).
+let secretOn=false;try{secretOn=localStorage.getItem("pr21")==="1"}catch(e){}
+const PUBLIC_DESC={c4:"2 pemain • jatuhkan bidak, sejajarkan empat",memory:"2–6 pemain • cocokkan pasangan emoji",perang:"2 pemain • bergiliran • bidik, tembak, hancurkan lawan",guess:"2–6 pemain • cari angka rahasia 1–100"};
+function paintGames(){$("gamesList").innerHTML=GAMES.map(g=>`<article><div class="gameicon">${g.icon}</div><h2>${g.name}</h2><p>${secretOn?g.desc:(PUBLIC_DESC[g.id]||g.desc)}</p></article>`).join("")}
+function applySecret(){
+ document.body.classList.toggle("adult-ok",secretOn);
+ const bi=document.querySelector(".brandicon");if(bi)bi.textContent=secretOn?"🌹":"🎲";
+ if(!secretOn){$("adultmode").checked=false;$("pairmode").checked=false;if($("themeselect").value==="sensual"){$("themeselect").value="cerah";if(!room)applyTheme("cerah")}}
+ paintGames();
+}
+{let taps=0,tm=null;const bi=document.querySelector(".brandicon");
+ if(bi){bi.style.cursor="default";bi.onclick=()=>{
+  taps++;clearTimeout(tm);tm=setTimeout(()=>taps=0,2500);
+  if(taps>=5){taps=0;secretOn=!secretOn;try{localStorage.setItem("pr21",secretOn?"1":"0")}catch(e){}applySecret();if(room&&state)render()}}}}
+applySecret();
 $("themeselect").onchange=()=>applyTheme($("themeselect").value);
+function syncBotCount(){const g=GAME_BY[$("gameselect").value]||GAMES[0],sel=$("botcount"),cur=Math.min(+sel.value||1,g.max-1);
+ sel.innerHTML=Array.from({length:g.max-1},(_,i)=>`<option value="${i+1}">🤖 ${i+1} bot</option>`).join("");sel.value=String(cur);sel.disabled=g.max<=2}
+$("gameselect").onchange=syncBotCount;
+
 $("pairmode").onchange=()=>{if($("pairmode").checked){$("adultmode").checked=true;if($("themeselect").value==="cerah"){$("themeselect").value="sensual";applyTheme("sensual");}}};
 // ===== Layout papan: dibuat host saat game dimulai, disimpan di state (sama untuk semua pemain) =====
 function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
@@ -335,22 +356,23 @@ function genLayout(pct){
 }
 function settingsNow(){
  return{arena:state.settings?.arena??0,theme:state.theme||"cerah",game:GAME_BY[state.game]?state.game:(GAME_BY[gameType]?gameType:"snake"),adult:!!adult,pair:state.challengeMode==="pairs",
-  pct:state.settings?.eventPct??DEFAULT_PCT,sym:state.symbols?.[me.id]||"X",first:state.settings?.first||"random"};
+  pct:state.settings?.eventPct??DEFAULT_PCT,sym:state.symbols?.[me.id]||"X",first:state.settings?.first||"random",bots:Math.max(1,players.length-1),botLv:state.settings?.bot||"normal"};
 }
 function collectDraft(){
  if(!host||!$("setGame"))return;
  draft={arena:$("setArena")?.value??draft?.arena??0,theme:$("setTheme")?.value||draft?.theme||"cerah",game:$("setGame").value,adult:$("setAdult").checked,pair:$("setPair").checked,
-  pct:+($("setPct")?.value)||draft?.pct||DEFAULT_PCT,sym:$("setSym")?.value||draft?.sym||"X",first:$("setFirst")?.value||draft?.first||"random"};
+  pct:+($("setPct")?.value)||draft?.pct||DEFAULT_PCT,sym:$("setSym")?.value||draft?.sym||"X",first:$("setFirst")?.value||draft?.first||"random",bots:+($("setBots")?.value)||draft?.bots||1,botLv:$("setBotLv")?.value||draft?.botLv||"normal"};
 }
 async function saveSettings(){
  const d=draft;
  const game=d.game,adultOn=!!d.adult,pairOn=adultOn&&!!d.pair;
  const pct=Math.max(PCT_MIN,Math.min(PCT_MAX,Math.round(d.pct)));
- const G0=GAME_BY[game];if(G0&&players.length>G0.max)return alert(`${G0.name} maksimal ${G0.max} pemain, room ini berisi ${players.length} pemain.`);
+ const G0=GAME_BY[game];if(!solo&&G0&&players.length>G0.max)return alert(`${G0.name} maksimal ${G0.max} pemain, room ini berisi ${players.length} pemain.`);
  state.game=game;
  state.theme=d.theme||"cerah";
  state.challengeMode=pairOn?"pairs":"general";
  state.settings={...(state.settings||{}),eventPct:pct,first:d.first||"random",arena:Number(d.arena)||0};
+ if(solo){syncBots(Math.max(1,Math.min((G0?.max||2)-1,Number(d.bots)||1)));state.settings.bot=d.botLv||"normal";if(!players.some(p=>p.id===d.first))state.settings.first="random"}
  if(game==="ttt"){
   state.symbols={};
   const other=players.find(p=>p.id!==me.id);
@@ -373,11 +395,13 @@ function renderLobby(){
  const fp=playerById(d.first),summary=`${gameName} • giliran pertama: ${fp?fp.nick:"acak"}${d.game==="snake"?` • ${pct}% kotak soal & tantangan`:""}${d.adult?" • 🔥 21+":""}${d.pair&&d.adult?" • 💞 pasangan":""}`;
  const settingsHtml=host
   ?`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3><span class="muted small">Bisa diubah sebelum game dimulai</span></div>
-   <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option><option value="sensual" ${d.theme==="sensual"?"selected":""}>🌹 Sensual (romantis)</option></select></label>
+   <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option><option value="sensual" ${d.theme==="sensual"?"selected":""} ${secretOn||d.theme==="sensual"?"":"hidden"}>🌹 Sensual (romantis)</option></select></label>
    <label class="field">Jenis game<select id="setGame">${GAMES.map(g=>`<option value="${g.id}" ${d.game===g.id?"selected":""}>${g.icon} ${g.name}</option>`).join("")}</select></label>
+   ${solo?`<label class="field">Jumlah bot<select id="setBots">${Array.from({length:Math.max(1,G.max-1)},(_,i)=>`<option value="${i+1}" ${Math.min(Math.max(1,d.bots||1),Math.max(1,G.max-1))===i+1?"selected":""}>🤖 ${i+1} bot</option>`).join("")}</select></label>
+   <label class="field">Level bot<select id="setBotLv">${Object.entries(BOT_LEVELS).map(([k,v])=>`<option value="${k}" ${(d.botLv||"normal")===k?"selected":""}>${v.label}</option>`).join("")}</select></label>`:""}
    <label class="field">Giliran pertama<select id="setFirst"><option value="random" ${d.first==="random"||!d.first?"selected":""}>🎲 Acak saat game dimulai</option>${players.map(p=>`<option value="${p.id}" ${d.first===p.id?"selected":""}>${escapeHtml(p.character||"🎮")} ${escapeHtml(p.nick)} jalan duluan</option>`).join("")}</select></label>
-   <label class="check"><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
-   <label class="check"><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
+   <label class="check" ${secretOn||d.adult?"":"hidden"}><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
+   <label class="check" ${secretOn||d.adult?"":"hidden"}><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
    ${d.game==="snake"?`<div class="pct-box"><label class="field">Kotak soal & tantangan: <b id="pctLabel">${pct}%</b><input type="range" id="setPct" min="${PCT_MIN}" max="${PCT_MAX}" step="1" value="${pct}"></label>
     <div class="layout-preview"><span>🧠 ${quizN} soal</span><span>🎯 ${chalN} tantangan</span><span>🪜🐍 ${ENDPOINTS} tangga/ular</span><span>⬜ ${plainN} biasa</span></div></div>`:""}
    ${d.game==="perang"?`<label class="field">Arena<select id="setArena">${PETA.map((a,i)=>`<option value="${i}" ${Number(d.arena)===i?"selected":""}>${a.nama}</option>`).join("")}</select></label>`:""}
@@ -403,6 +427,8 @@ function renderLobby(){
   if($("setPct"))$("setPct").oninput=()=>{$("pctLabel").textContent=$("setPct").value+"%";collectDraft();};
   if($("setSym"))$("setSym").onchange=collectDraft;
   $("setFirst").onchange=collectDraft;
+  if($("setBots"))$("setBots").onchange=collectDraft;
+  if($("setBotLv"))$("setBotLv").onchange=collectDraft;
   $("saveSettings").onclick=()=>{collectDraft();saveSettings();};
  }
  const search=$("lobbyCharSearch");
@@ -411,6 +437,7 @@ function renderLobby(){
  $("lobbyRandom").onclick=()=>{me.character=randomChar();paint();};
  $("saveProfile").onclick=async()=>{
   const nick=$("lobbyNick").value.trim()||"Player";
+  if(solo){me.nick=nick;render();return}
   const {error}=await sb.from("room_players").update({nickname:nick,character:me.character}).eq("room_code",room).eq("player_id",me.id);
   if(error)return alert("Profil gagal diperbarui: "+error.message);
   me.nick=nick;await loadPlayers();render();
@@ -424,11 +451,13 @@ function newRoomState(){
   challengeMode:$("pairmode").checked&&adult?"pairs":"general",theme:$("themeselect").value||"cerah",ready:{},activeCard:null,announce:null,log:"",drawHistory:{},settings:{eventPct:DEFAULT_PCT}};
 }
 async function loadPlayers(){
+ if(solo)return;
  const {data}=await sb.from("room_players").select("*").eq("room_code",room);
  players=(data||[]).map(p=>({id:p.player_id,nick:p.nickname,character:p.character||"🎮"}));
  const own=players.find(p=>p.id===me?.id);if(own&&me){me.nick=own.nick;me.character=own.character;}
 }
 function subscribe(){
+ if(solo)return;
  if(channel)sb.removeChannel(channel);
  channel=sb.channel("room-"+room)
   .on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"code=eq."+room},payload=>{
@@ -476,8 +505,21 @@ async function joinCommon(created){
  show("room");$("codeDisplay").textContent=room;$("connection").textContent="🟢 Online • "+room;
  lastLog=null;subscribe();render();
 }
-async function saveState(){const {error}=await sb.from("rooms").update({state}).eq("code",room);if(error)alert(error.message)}
-$("create").onclick=createRoom;$("join").onclick=joinRoom;
+async function startSolo(){
+ const g=GAME_BY[$("gameselect").value]||GAMES[0];
+ me={id:uid(),nick:getNick(),character:selectedChar};
+ adult=$("adultmode").checked;gameType=g.id;room="BOT"+randCode().slice(0,3);host=true;solo=true;
+ state=newRoomState();initSessionDecks();
+ state.settings.bot=$("botlevel").value||"normal";
+ players=[me];
+ syncBots(Math.max(1,Math.min(g.max-1,+$("botcount").value||1)));
+ if(gameType==="ttt"){const pref=$("symbolChoice").value,bot=players[1];state.symbols={[me.id]:pref,[bot.id]:pref==="X"?"O":"X"}}
+ show("room");$("codeDisplay").textContent="SOLO";$("connection").textContent="🤖 Solo • lawan bot";
+ $("copy").style.display="none";
+ lastLog=null;botMemo={round:-1,seen:{}};botStart();render();
+}
+async function saveState(){if(solo)return;const {error}=await sb.from("rooms").update({state}).eq("code",room);if(error)alert(error.message)}
+$("create").onclick=createRoom;$("join").onclick=joinRoom;$("solo").onclick=startSolo;
 $("stop").onclick=stopGame;
 $("sfx").onclick=()=>{SFX.toggle();syncSfxBtn();SFX.play("click");};
 syncSfxBtn();syncMusicBtn();
@@ -487,8 +529,9 @@ document.addEventListener("pointerdown",()=>{SFX.unlock();MUSIC.start()},{once:t
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"))SFX.play("click")});
 $("copy").onclick=()=>{const url=location.href.split("?")[0]+"?room="+room;navigator.clipboard.writeText(url).then(()=>alert("Link undangan disalin: "+url));};
 $("leave").onclick=async()=>{
+ if(solo){botStop();solo=false;$("copy").style.display="";}
  if(channel)await sb.removeChannel(channel);
- if(me&&room)await sb.from("room_players").delete().eq("room_code",room).eq("player_id",me.id);
+ if(me&&room&&sb)await sb.from("room_players").delete().eq("room_code",room).eq("player_id",me.id);
  room=null;me=null;players=[];state=null;channel=null;shownCardId=null;shownAnnounceId=null;lastLog=null;closeModal();show("home");applyTheme($("themeselect").value);$("connection").textContent="Keluar dari room";
 };
 $("start").onclick=async()=>{
@@ -496,7 +539,7 @@ $("start").onclick=async()=>{
  if(players.length<2)return alert("Minimal 2 pemain.");
  if(draft){collectDraft();if(!await saveSettings())return;}
  const notReady=players.filter(p=>!state.ready?.[p.id]);
- if(notReady.length&&!confirm(`${notReady.length} pemain belum siap. Mulai tetap?`))return;
+ if(!solo&&notReady.length&&!confirm(`${notReady.length} pemain belum siap. Mulai tetap?`))return;
  state.started=true;state.ready={};state.winner=null;state.winningLine=[];state.tttResult=null;state.activeCard=null;state.announce=null;
  state.log="Game dimulai! Semoga seru 🎉";state.game=gameType;
  if(gameType==="snake")state.layout=genLayout(state.settings?.eventPct??DEFAULT_PCT);
@@ -569,10 +612,24 @@ function pwPath(x,pts){
  pts.forEach((q,i)=>{const m=mid(q,pts[(i+1)%n]);x.quadraticCurveTo(q[0],q[1],m[0],m[1])});
  x.closePath();
 }
+// Kawah berbentuk tak beraturan (bukan lingkaran sempurna). Bentuknya ditentukan oleh posisi ledakan,
+// sehingga sama untuk semua pemain dan sama antara tampilan dengan peta tabrakan.
+function pwRad(cx,cy,r,th){
+ const h=Math.sin(cx*12.9898+cy*78.233)*43758.5453,ph=(h-Math.floor(h))*6.2832;
+ return r*(1+.13*Math.sin(3*th+ph)+.08*Math.sin(5*th+ph*2.3)+.05*Math.sin(9*th+ph*4.1));
+}
+function pwBlob(x,cx,cy,r){
+ x.beginPath();
+ for(let i=0;i<=56;i++){const th=i/56*Math.PI*2,rr=pwRad(cx,cy,r,th);const px=cx+Math.cos(th)*rr,py=cy+Math.sin(th)*rr;i?x.lineTo(px,py):x.moveTo(px,py)}
+ x.closePath();
+}
 function pwCarve(m,cx,cy,r){
- for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(PW.H-1,Math.ceil(cy+r));y++)
-  for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(PW.W-1,Math.ceil(cx+r));x++)
-   if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=r*r)m[y*PW.W+x]=0;
+ const R=r*1.3;
+ for(let y=Math.max(0,Math.floor(cy-R));y<=Math.min(PW.H-1,Math.ceil(cy+R));y++)
+  for(let x=Math.max(0,Math.floor(cx-R));x<=Math.min(PW.W-1,Math.ceil(cx+R));x++){
+   const dx=x-cx,dy=y-cy,rr=pwRad(cx,cy,r,Math.atan2(dy,dx));
+   if(dx*dx+dy*dy<=rr*rr)m[y*PW.W+x]=0;
+  }
 }
 // Peta tabrakan dibaca dari bentuk arena, lalu dilubangi oleh setiap kawah.
 function pwMask(arena,craters){
@@ -603,10 +660,14 @@ function pwTerrain(arena,craters,skipSid){
   x.restore();
   pwPath(x,b);x.strokeStyle="#0007";x.lineWidth=2;x.stroke();
  });
+ const aktif=craters.filter(c=>c.sid!==skipSid);
  x.save();x.globalCompositeOperation="destination-out";
- craters.forEach(c=>{if(c.sid===skipSid)return;x.beginPath();x.arc(c.x,c.y,c.r,0,Math.PI*2);x.fill()});
+ aktif.forEach(c=>{pwBlob(x,c.x,c.y,c.r);x.fill()});
  x.restore();
- craters.forEach(c=>{if(c.sid===skipSid)return;x.beginPath();x.arc(c.x,c.y,c.r,0,Math.PI*2);x.strokeStyle=a.batu+"cc";x.lineWidth=2;x.stroke()});
+ // Tepi gosong: hanya menempel di sisi tanah yang tersisa (source-atop), tanpa garis lingkaran.
+ x.save();x.globalCompositeOperation="source-atop";x.lineJoin="round";
+ aktif.forEach(c=>{pwBlob(x,c.x,c.y,c.r);x.strokeStyle="rgba(25,12,5,.22)";x.lineWidth=7;x.stroke();x.strokeStyle="rgba(25,12,5,.30)";x.lineWidth=3;x.stroke()});
+ x.restore();
  return t;
 }
 const pwc={key:null,mask:null,tkey:null,terr:null,anim:null,raf:false,lastSid:null,turnKey:null,p:[],langkah:0,bidik:null,
@@ -652,16 +713,17 @@ function pwLompat(o){
  if(!pwDiTanah(o)||pwc.langkah<25)return;
  pwc.langkah-=25;o.vy=-4;o.vx=(pwc.bidik.x<o.x?-1:1)*1.7;o.y-=2;
 }
-function pwArah(o){
- const dx=pwc.bidik.x-o.x,dy=pwc.bidik.y-(o.y-14),j=Math.hypot(dx,dy)||1;
+function pwArah(o,bd=pwc.bidik){
+ const dx=bd.x-o.x,dy=bd.y-(o.y-14),j=Math.hypot(dx,dy)||1;
  const v=Math.max(3,Math.min(11,j/18));
  return{x:o.x+dx/j*18,y:o.y-14+dy/j*18,vx:dx/j*v,vy:dy/j*v};
 }
 function pwWind(){return Math.round(Math.random()*6-3)}
 // Simulasi lintasan peluru (dijalankan oleh penembak; hasilnya disimpan dan diputar ulang oleh semua pemain).
-function pwSimulasi(si,wk){
- const s=SENJATA[wk],pw=state.pw,b=pwArah(pwc.p[si]);
- const path=[[+b.x.toFixed(1),+b.y.toFixed(1)]];
+// Lintasan murni (tidak mengubah HP). keep=false dipakai bot saat mencari bidikan terbaik.
+function pwTrace(si,wk,bd,keep=true){
+ const pw=state.pw,b=pwArah(pwc.p[si],bd);
+ const path=keep?[[+b.x.toFixed(1),+b.y.toFixed(1)]]:null;
  let bounce=0,boom=null;
  outer:
  for(let f=0;f<1200;f++){
@@ -680,9 +742,13 @@ function pwSimulasi(si,wk){
    b.x=x;b.y=y;
    if(x<-50||x>PW.W+50||y>PW.H)break outer;
   }
-  path.push([+b.x.toFixed(1),+b.y.toFixed(1)]);
+  if(keep)path.push([+b.x.toFixed(1),+b.y.toFixed(1)]);
  }
- if(boom)path.push([+boom.x.toFixed(1),+boom.y.toFixed(1)]);
+ if(boom&&keep)path.push([+boom.x.toFixed(1),+boom.y.toFixed(1)]);
+ return{path,boom};
+}
+function pwSimulasi(si,wk){
+ const s=SENJATA[wk],{path,boom}=pwTrace(si,wk,pwc.bidik,true);
  const hits=[];
  if(boom){
   pwc.p.forEach((q,i)=>{
@@ -720,12 +786,13 @@ function pwFinish(){
  state.announce={id:uid(),title:pw.winner?"🏆 Pemenang!":"🤝 Seri",emoji:pw.winner?"🏆":"🤝",body:pw.winner?`${nickOf(pw.winner)} tetap berdiri, ${nickOf(pw.ids.find(id=>id!==pw.winner))} kalah.`:"Keduanya jatuh bersamaan."};
  return true;
 }
-async function pwFire(){
- if(!pwCanFire())return;
+async function pwFire(who=me,wk0){
+ if(who.id===me.id){if(!pwCanFire())return}
+ else if(pwc.fire||pwc.anim||!state?.pw||state.pw.over||currentTurnId()!==who.id)return;
  pwc.fire=true;
  try{
-  const pw=state.pw,wk=pwc.weapon,si=pw.ids.indexOf(me.id),s=SENJATA[wk];
-  if(wk==="mega"){if(!pw.mega[me.id]){pwc.fire=false;return}pw.mega[me.id]=false}
+  const pw=state.pw,wk=wk0||pwc.weapon,si=pw.ids.indexOf(who.id),s=SENJATA[wk];
+  if(wk==="mega"){if(!pw.mega[who.id]){pwc.fire=false;return}pw.mega[who.id]=false}
   const res=pwSimulasi(si,wk);
   const sid=uid();pwc.lastSid=sid;
   if(res.boom){pwCarve(pwc.mask,res.boom.x,res.boom.y,res.boom.r);pw.craters.push({x:res.boom.x,y:res.boom.y,r:res.boom.r,sid})}
@@ -736,8 +803,8 @@ async function pwFire(){
   });
   const victim=res.hits.length?pw.ids[res.hits[0].i]:null;
   const dmg=res.hits.map(h=>`${nickOf(pw.ids[h.i])} -${h.d}`).join(", ");
-  state.log=`💥 ${me.nick} menembak dengan ${s.label}${res.hits.length?` — ${dmg}`:res.boom?" — meleset, medan berlubang":" — tembakan keluar medan"}.`;
-  pw.shot={id:sid,by:me.id,w:wk,path:res.path,boom:res.boom,t:Date.now()};
+  state.log=`💥 ${who.nick} menembak dengan ${s.label}${res.hits.length?` — ${dmg}`:res.boom?" — meleset, medan berlubang":" — tembakan keluar medan"}.`;
+  pw.shot={id:sid,by:who.id,w:wk,path:res.path,boom:res.boom,t:Date.now()};
   pw.wind=pwWind();pwc.syncDirty=false;
   const logTembak=state.log;
   if(!pwFinish()){
@@ -839,7 +906,7 @@ function pwDraw(){
  }
  const an=pwc.anim;
  if(an&&an.stage==="fly"){const p=an.path[Math.min(an.i,an.path.length-1)];x.fillStyle="#111";x.beginPath();x.arc(p[0],p[1],3,0,Math.PI*2);x.fill()}
- if(an&&an.stage==="boom"&&an.boom){const t=Math.min(1,an.f/24);x.globalAlpha=1-t;x.fillStyle="#ffb300";x.beginPath();x.arc(an.boom.x,an.boom.y,an.boom.r*(.5+t*.6),0,Math.PI*2);x.fill();x.globalAlpha=1}
+ if(an&&an.stage==="boom"&&an.boom){const t=Math.min(1,an.f/24);const R=an.boom.r*(.55+t*.55),gr=x.createRadialGradient(an.boom.x,an.boom.y,0,an.boom.x,an.boom.y,R);gr.addColorStop(0,"rgba(255,250,200,.95)");gr.addColorStop(.35,"rgba(255,170,30,.8)");gr.addColorStop(1,"rgba(200,60,10,0)");x.globalAlpha=1-t*.85;x.fillStyle=gr;x.beginPath();x.arc(an.boom.x,an.boom.y,R,0,Math.PI*2);x.fill();x.globalAlpha=1}
  x.fillStyle="#fff";x.font="bold 14px sans-serif";x.textAlign="center";
  x.fillText(`🌬️ ${pw.wind>0?"→":pw.wind<0?"←":"•"} ${Math.abs(pw.wind)}`,PW.W/2,18);
  const mine=pwMyTurn(),fireOk=pwCanFire();
@@ -882,7 +949,7 @@ function renderPerang(){
  const hold=(id,k)=>{const b=$(id);if(!b)return;b.onpointerdown=()=>{pwc.held[k]=true};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{pwc.held[k]=false}};
  hold("pwL","l");hold("pwR","r");
  if($("pwJ"))$("pwJ").onclick=pwJump;
- if($("pwFire"))$("pwFire").onclick=pwFire;
+ if($("pwFire"))$("pwFire").onclick=()=>pwFire();
  if($("pwWeapon"))$("pwWeapon").onchange=e=>{pwc.weapon=e.target.value};
  if($("pwNext"))$("pwNext").onclick=nextPerang;
  if($("pwSkip"))$("pwSkip").onclick=pwSkipTurn;
@@ -924,110 +991,110 @@ function renderSnake(){
   <div class="dicewrap"><div class="dicestage"><div id="diceface" class="dice ${animating?"rolling":""}" ${animating?`style="animation-delay:-${elapsed}s"`:""}>${diceFace(animating?1+Math.floor(Math.random()*6):state.dice?.value)}</div><div class="diceshadow ${animating?"rolling":""}"></div></div><div class="dice-side"><button id="dice" type="button" ${canRoll()?"":"disabled"}>${label}</button><div class="log">${escapeHtml(state.log||"Lempar dadu untuk mulai!")}</div></div></div>
   <div id="cardSlot">${state.activeCard?cardHtml(state.activeCard):""}</div>
   <div class="scores">${players.map(p=>`<div class="score ${p.id===turnId?"turn":""}"><span>${escapeHtml(p.character||"🎮")}</span><b>${escapeHtml(p.nick)}</b><small>kotak ${state.positions?.[p.id]||0}</small></div>`).join("")}</div></div></div>`;
- const d=$("dice");if(d)d.onclick=roll;
+ const d=$("dice");if(d)d.onclick=()=>roll();
  bindCard($("cardSlot"));
 }
-async function walk(from,to){
+async function walk(from,to,who=me){
  if(from===to)return;
  const step=to>from?1:-1;
  for(let s=from+step;;s+=step){
-  state.positions[me.id]=s;SFX.play("tick");await saveState();renderSnake();await delay(200);
+  state.positions[who.id]=s;SFX.play("tick");await saveState();renderSnake();await delay(200);
   if(s===to)break;
  }
 }
-async function jumpTo(t){state.positions[me.id]=t;await saveState();renderSnake();await delay(450);}
+async function jumpTo(t,who=me){state.positions[who.id]=t;await saveState();renderSnake();await delay(450);}
 function setWinner(id){
  state.winner=id;state.started=false;state.activeCard=null;state.positions[id]=100;
  state.log=`🏆 ${nickOf(id)} menang!`;
  state.announce={id:uid(),title:"🏆 Pemenang!",emoji:"🏆",body:`${nickOf(id)} berhasil mencapai kotak 100! 🎉`};
 }
 
-async function roll(){
- if(!canRoll())return;
+async function roll(who=me){
+ if(!(state?.started&&!state.activeCard&&!busy&&currentTurnId()===who.id))return;
  busy=true;
  const btn=$("dice");if(btn)btn.disabled=true;
  const result=1+Math.floor(Math.random()*6);
- const old=Number(state.positions?.[me.id]||0),raw=old+result,dest=raw>100?200-raw:raw;
- state.dice={id:uid(),value:result,by:me.id};   // hasil dadu ikut tersimpan sampai pion selesai
- state.log=`🎲 ${me.nick} melempar ${result}`+(raw>100?` — memantul ke ${dest}`:"");
+ const old=Number(state.positions?.[who.id]||0),raw=old+result,dest=raw>100?200-raw:raw;
+ state.dice={id:uid(),value:result,by:who.id};   // hasil dadu ikut tersimpan sampai pion selesai
+ state.log=`🎲 ${who.nick} melempar ${result}`+(raw>100?` — memantul ke ${dest}`:"");
  await saveState();renderSnake();
  await delay(DICE_MS+100);
- if(raw>100){await walk(old,100);await walk(100,dest);}
- else await walk(old,dest);
- if(dest===100){setWinner(me.id);await saveState();busy=false;render();return;}
+ if(raw>100){await walk(old,100,who);await walk(100,dest,who);}
+ else await walk(old,dest,who);
+ if(dest===100){setWinner(who.id);await saveState();busy=false;render();return;}
  await resolveLanding(dest);
 }
-async function resolveLanding(pos){
+async function resolveLanding(pos,who=me){
  let at=pos,note="",emoji="",title="";
- if(layoutOf().ladders[at]){emoji="🪜";title="Naik tangga!";note=`Pion naik dari kotak ${at} ke kotak ${layoutOf().ladders[at]}.`;at=layoutOf().ladders[at];await jumpTo(at);}
- else if(layoutOf().snakes[at]){emoji="🐍";title="Terkena ular!";note=`Pion turun dari kotak ${at} ke kotak ${layoutOf().snakes[at]}.`;at=layoutOf().snakes[at];await jumpTo(at);}
- state.positions[me.id]=at;
+ if(layoutOf().ladders[at]){emoji="🪜";title="Naik tangga!";note=`Pion naik dari kotak ${at} ke kotak ${layoutOf().ladders[at]}.`;at=layoutOf().ladders[at];await jumpTo(at,who);}
+ else if(layoutOf().snakes[at]){emoji="🐍";title="Terkena ular!";note=`Pion turun dari kotak ${at} ke kotak ${layoutOf().snakes[at]}.`;at=layoutOf().snakes[at];await jumpTo(at,who);}
+ state.positions[who.id]=at;
  const kind=eventKind(at);
  if(kind){
-  state.activeCard=drawCard(kind,"snake",me.id);
+  state.activeCard=drawCard(kind,"snake",who.id);
   state.announce=null;
-  state.log=`${me.nick} di kotak ${at} — ${kind==="quiz"?"jawab soal":"lakukan tantangan"}!`;
+  state.log=`${who.nick} di kotak ${at} — ${kind==="quiz"?"jawab soal":"lakukan tantangan"}!`;
  }else{
   if(note)state.announce={id:uid(),title,emoji,body:note};
-  state.log=`${me.nick} berhenti di kotak ${at}.`;
+  state.log=`${who.nick} berhenti di kotak ${at}.`;
   advanceTurn();
  }
  await saveState();busy=false;render();
 }
 // Jawaban kuis: hanya pemilik kartu (giliran) yang bisa memanggil ini.
 
-async function answerQuiz(choice){
+async function answerQuiz(choice,who=me){
  const c=state.activeCard;
- if(answering||!c||c.kind!=="quiz"||c.ownerId!==me?.id)return;
+ if(answering||!c||c.kind!=="quiz"||c.ownerId!==who?.id)return;
  answering=true;
  try{
   const ok=choice===BANK.quiz[c.idx].correct;
   state.activeCard=null;
   if(c.purpose==="snake"){
-   const pos=Number(state.positions[me.id]||0);
+   const pos=Number(state.positions[who.id]||0);
    const np=ok?Math.min(100,pos+2):Math.max(0,pos-1);
-   state.positions[me.id]=np;
-   state.log=ok?`✅ ${me.nick} benar! Maju 2 kotak ke ${np}.`:`❌ ${me.nick} salah. Mundur 1 kotak ke ${np}.`;
-   if(np===100)setWinner(me.id);else advanceTurn();
+   state.positions[who.id]=np;
+   state.log=ok?`✅ ${who.nick} benar! Maju 2 kotak ke ${np}.`:`❌ ${who.nick} salah. Mundur 1 kotak ke ${np}.`;
+   if(np===100)setWinner(who.id);else advanceTurn();
   }else{
    if(ok){
-    const sym=state.symbols?.[me.id]||"X";
+    const sym=state.symbols?.[who.id]||"X";
     state.tttMarks=state.tttMarks||{};
     state.ttt[c.cell]=sym;
-    const marks=[...(state.tttMarks[me.id]||[]),c.cell];
+    const marks=[...(state.tttMarks[who.id]||[]),c.cell];
     const line=winningLine(state.ttt);
     if(line){
-     state.tttMarks[me.id]=marks;
-     state.log=`✅ ${me.nick} benar dan menaruh ${sym}.`;
-     finishTTT(line,me.id);
+     state.tttMarks[who.id]=marks;
+     state.log=`✅ ${who.nick} benar dan menaruh ${sym}.`;
+     finishTTT(line,who.id);
     }else{
      let note="";
      if(marks.length>3){const old=marks.shift();state.ttt[old]="";note=` Tanda tertua di kotak ${old+1} terganti.`;}
-     state.tttMarks[me.id]=marks;
-     state.log=`✅ ${me.nick} benar dan menaruh ${sym}.${note}`;
+     state.tttMarks[who.id]=marks;
+     state.log=`✅ ${who.nick} benar dan menaruh ${sym}.${note}`;
      nextTTT();
     }
-   }else{state.log=`❌ ${me.nick} salah jawab. Giliran berpindah.`;nextTTT();}
+   }else{state.log=`❌ ${who.nick} salah jawab. Giliran berpindah.`;nextTTT();}
   }
   await saveState();
  }finally{answering=false;render();}
 }
 // Tantangan: "done" / "skip" menutup kartu; "swap" hanya mengganti kartu (belum dijawab).
-async function answerChallenge(act){
+async function answerChallenge(act,who=me){
  const c=state.activeCard;
- if(answering||!c||c.kind!=="challenge"||c.ownerId!==me?.id)return;
+ if(answering||!c||c.kind!=="challenge"||c.ownerId!==who?.id)return;
  answering=true;
  try{
   if(act==="swap"){
-   draw(DECK_OF[c.pool],POOLS[c.pool](),me.id);
+   draw(DECK_OF[c.pool],POOLS[c.pool](),who.id);
    c.idx=state.lastDraw.index;c.id=uid();   // id baru → kartu tampil ulang untuk semua pemain
    c.swaps=(c.swaps||0)+1;
-   state.log=`🔄 ${me.nick} mengganti kartu tantangan.`;
+   state.log=`🔄 ${who.nick} mengganti kartu tantangan.`;
    await saveState();return;
   }
   const done=act==="done";
   state.activeCard=null;
-  state.log=done?`✅ ${me.nick} melakukan tantangannya!`:`⏭ ${me.nick} melewati tantangan (tanpa penalti).`;
+  state.log=done?`✅ ${who.nick} melakukan tantangannya!`:`⏭ ${who.nick} melewati tantangan (tanpa penalti).`;
   if(c.purpose==="snake"){if(state.started&&!state.winner)advanceTurn();}
   else if(c.purpose==="ttt"&&state.tttResult)state.tttResult.challengeStatus=done?"done":"skipped";
   await saveState();
@@ -1087,12 +1154,12 @@ function renderTTT(){
  if($("resettt"))$("resettt").onclick=resetTTT;
 }
 // Pemain giliran memilih kotak → kartu soal dibuat dan tampil untuk semua pemain.
-async function gate(i){
- if(busy||answering||!state.started||state.activeCard||state.ttt[i]||currentTurnId()!==me?.id)return;
+async function gate(i,who=me){
+ if(busy||answering||!state.started||state.activeCard||state.ttt[i]||currentTurnId()!==who?.id)return;
  busy=true;
  try{
-  state.activeCard=drawCard("quiz","ttt",me.id,{cell:i});
-  state.log=`${me.nick} memilih kotak ${i+1} — jawab soal dulu!`;
+  state.activeCard=drawCard("quiz","ttt",who.id,{cell:i});
+  state.log=`${who.nick} memilih kotak ${i+1} — jawab soal dulu!`;
   await saveState();
  }finally{busy=false;render();}
 }
@@ -1131,19 +1198,19 @@ function c4Win(b,i,v){
  }
  return null;
 }
-async function c4Drop(col){
+async function c4Drop(col,who=me){
  const g=state.c4;
- if(!g||g.over||busy||currentTurnId()!==me?.id)return;
- const side=g.p.indexOf(me.id);if(side<0)return;
+ if(!g||g.over||busy||currentTurnId()!==who?.id)return;
+ const side=g.p.indexOf(who.id);if(side<0)return;
  let row=-1;for(let r=C4H-1;r>=0;r--)if(g.b[r*C4W+col]<0){row=r;break}
  if(row<0)return;
  busy=true;
  try{
   const i=row*C4W+col;g.b[i]=side;g.last=i;
   const w=c4Win(g.b,i,side);
-  if(w){g.over=true;g.win=w;g.result="win";g.winner=me.id;g.scores[me.id]=(g.scores[me.id]||0)+1;state.log=`🏆 ${me.nick} berhasil menyejajarkan empat!`;SFX.play("win");dealLoserChallenge("c4",g.p.find(id=>id!==me.id));}
+  if(w){g.over=true;g.win=w;g.result="win";g.winner=who.id;g.scores[who.id]=(g.scores[who.id]||0)+1;state.log=`🏆 ${who.nick} berhasil menyejajarkan empat!`;SFX.play("win");dealLoserChallenge("c4",g.p.find(id=>id!==who.id));}
   else if(g.b.every(x=>x>=0)){g.over=true;g.result="draw";state.log="🤝 Papan penuh, seri!";}
-  else{state.turn=(state.turn+1)%players.length;state.log=`${me.nick} menjatuhkan bidak di kolom ${col+1}.`;SFX.play("tick");}
+  else{state.turn=(state.turn+1)%players.length;state.log=`${who.nick} menjatuhkan bidak di kolom ${col+1}.`;SFX.play("tick");}
   await saveState();
  }finally{busy=false;render();}
 }
@@ -1168,9 +1235,9 @@ function newMemory(scores){
  state.mem={adult:!!adult,cards:shuffle([...pairs,...pairs]),open:[],done:{},scores:sc,over:false,round:(state.mem?.round||0)+1};
  state.turn=0;state.started=true;
 }
-async function memFlip(i){
+async function memFlip(i,who=me){
  let m=state.mem;
- if(!m||m.over||busy||currentTurnId()!==me?.id||m.done[i]!=null||m.open.includes(i)||m.open.length>=2)return;
+ if(!m||m.over||busy||currentTurnId()!==who?.id||m.done[i]!=null||m.open.includes(i)||m.open.length>=2)return;
  busy=true;
  try{
   m.open.push(i);SFX.play("tick");await saveState();render();
@@ -1179,14 +1246,14 @@ async function memFlip(i){
    await delay(hit?650:1250);
    m=state.mem;if(!m||m.over)return;
    if(hit){
-    m.done[a]=m.done[b]=me.id;m.scores[me.id]=(m.scores[me.id]||0)+1;state.log=`✅ ${me.nick} menemukan pasangan ${m.cards[a]}! Boleh lanjut.`;
+    m.done[a]=m.done[b]=who.id;m.scores[who.id]=(m.scores[who.id]||0)+1;state.log=`✅ ${who.nick} menemukan pasangan ${m.cards[a]}! Boleh lanjut.`;
     if(Object.keys(m.done).length===m.cards.length){
      m.over=true;const top=Math.max(...Object.values(m.scores)),ws=players.filter(p=>m.scores[p.id]===top);
      state.log=ws.length>1?`🤝 Seri! ${ws.map(p=>p.nick).join(" & ")} sama-sama ${top} pasang.`:`🏆 ${ws[0].nick} menang dengan ${top} pasang!`;
      const low=Math.min(...players.map(p=>m.scores[p.id]||0)),losers=players.filter(p=>(m.scores[p.id]||0)===low);
      if(low<top)dealLoserChallenge("memory",losers[Math.floor(Math.random()*losers.length)].id);
     }
-   }else{state.turn=(state.turn+1)%players.length;state.log=`❌ ${me.nick} belum beruntung. Giliran berikutnya.`;}
+   }else{state.turn=(state.turn+1)%players.length;state.log=`❌ ${who.nick} belum beruntung. Giliran berikutnya.`;}
    m.open=[];await saveState();
   }
  }finally{busy=false;render();}
@@ -1215,15 +1282,15 @@ function newGuess(scores){
  state.gs={secret:1+Math.floor(Math.random()*100),lo:1,hi:100,hist:[],scores:sc,over:false,winner:null,round:(state.gs?.round||0)+1};
  state.turn=0;state.started=true;
 }
-async function submitGuess(){
- const g=state.gs;if(!g||g.over||busy||currentTurnId()!==me?.id)return;
- const n=parseInt($("guessInput").value,10);
+async function submitGuess(nv,who=me){
+ const g=state.gs;if(!g||g.over||busy||currentTurnId()!==who?.id)return;
+ const n=nv!=null?nv:parseInt($("guessInput").value,10);
  if(!Number.isInteger(n)||n<g.lo||n>g.hi)return alert(`Masukkan angka antara ${g.lo} dan ${g.hi}.`);
  busy=true;
  try{
-  g.hist.push({by:me.id,n});
-  if(n===g.secret){g.over=true;g.winner=me.id;g.scores[me.id]=(g.scores[me.id]||0)+1;state.log=`🏆 ${me.nick} menebak angka ${n} dengan benar!`;SFX.play("win");dealLoserChallenge("guess",players[(state.turn-1+players.length)%players.length]?.id!==me.id?players[(state.turn-1+players.length)%players.length].id:null);}
-  else{if(n<g.secret)g.lo=n+1;else g.hi=n-1;state.log=`${me.nick} menebak ${n}: ${n<g.secret?"terlalu kecil 🔼":"terlalu besar 🔽"}`;state.turn=(state.turn+1)%players.length;}
+  g.hist.push({by:who.id,n});
+  if(n===g.secret){g.over=true;g.winner=who.id;g.scores[who.id]=(g.scores[who.id]||0)+1;state.log=`🏆 ${who.nick} menebak angka ${n} dengan benar!`;SFX.play("win");dealLoserChallenge("guess",players[(state.turn-1+players.length)%players.length]?.id!==who.id?players[(state.turn-1+players.length)%players.length].id:null);}
+  else{if(n<g.secret)g.lo=n+1;else g.hi=n-1;state.log=`${who.nick} menebak ${n}: ${n<g.secret?"terlalu kecil 🔼":"terlalu besar 🔽"}`;state.turn=(state.turn+1)%players.length;}
   await saveState();
  }finally{busy=false;render();}
 }
@@ -1238,10 +1305,208 @@ function renderGuess(){
  const main=g.over?`<div class="gbig">🎯 ${g.secret}</div><p class="summary">${escapeHtml(nickOf(g.winner))} menebak dengan benar!</p>`
   :`<div class="gbig"><small>Angka rahasia ada di antara</small>${g.lo} – ${g.hi}</div>${mine?`<div class="guess-row"><input id="guessInput" type="number" inputmode="numeric" min="${g.lo}" max="${g.hi}" placeholder="Tebakanmu" value="${escapeHtml(keep)}"><button id="guessBtn" type="button">Tebak</button></div>`:`<p class="summary">Menunggu ${escapeHtml(turn?.nick||"")} menebak…</p>`}`;
  $("game").innerHTML=`<div class="game-layout compact"><div class="game-main"><div class="guess-card">${main}<div class="ghist">${hist}</div></div></div>${sidePanel("RONDE "+g.round,turn,"",sc,(g.over&&host&&!state.activeCard?`<button id="nextguess" type="button">▶ Ronde berikutnya</button>`:"")+(!g.over&&host&&turn&&turn.id!==me.id?`<button id="guessskip" class="secondary force-skip" type="button">⏩ Host: lewati giliran</button>`:""))}</div>`;
- if($("guessBtn")){$("guessBtn").onclick=submitGuess;$("guessInput").onkeydown=e=>{if(e.key==="Enter")submitGuess()};if(keep)$("guessInput").focus();}
+ if($("guessBtn")){$("guessBtn").onclick=()=>submitGuess();$("guessInput").onkeydown=e=>{if(e.key==="Enter")submitGuess()};if(keep)$("guessInput").focus();}
  if($("nextguess"))$("nextguess").onclick=nextGuess;
  if($("guessskip"))$("guessskip").onclick=skipGuessTurn;
 }
 
+// ===== Mode Solo: lawan Bot (berjalan sepenuhnya di browser, tanpa Supabase) =====
+// Bot adalah pemain biasa (id berawalan "bot-") yang aksinya dijalankan oleh host lewat fungsi game yang sama
+// dengan pemain manusia, jadi semua aturan, tantangan 21+, skor, dan ronde berulang tetap berlaku.
+const BOT_NAMES=["Robi","Bima","Luna","Nala","Kiko","Dodo","Mimi","Rex"];
+const BOT_CHARS=["🤖","👾","🦾","🛸","🧿","🦝","🐙","🦊"];
+const BOT_LEVELS={easy:{label:"😴 Mudah",quiz:.4,mem:.45,c4d:2,c4r:.3,guess:.2,aim:25,ttt:.5,mega:.15},
+ normal:{label:"🙂 Sedang",quiz:.65,mem:.8,c4d:4,c4r:.08,guess:.07,aim:7,ttt:.85,mega:.3},
+ hard:{label:"😈 Sulit",quiz:.9,mem:.98,c4d:6,c4r:0,guess:.02,aim:2,ttt:1,mega:.45}};
+const botLv=()=>BOT_LEVELS[state?.settings?.bot]||BOT_LEVELS.normal;
+let botTimer=null,botBusy=false,botMemo={round:-1,seen:{}};
+const botRand=a=>a[Math.floor(Math.random()*a.length)];
+function makeBot(n,taken){
+ const name=BOT_NAMES.find(x=>!taken.has("Bot "+x))||String(n+1);
+ return{id:"bot-"+uid(),nick:"Bot "+name,character:BOT_CHARS[n%BOT_CHARS.length]};
+}
+// Samakan jumlah bot dengan pilihan host (1 sampai maksimal pemain game dikurangi satu).
+function syncBots(n){
+ const bots=players.filter(p=>isBot(p.id));
+ while(bots.length>n)bots.pop();
+ while(bots.length<n)bots.push(makeBot(bots.length,new Set([me.nick,...bots.map(b=>b.nick)])));
+ players=[me,...bots];
+ state.ready=state.ready||{};players.forEach(p=>{state.ready[p.id]=true});
+}
+function botStart(){if(!botTimer)botTimer=setInterval(()=>{botTick().catch(e=>console.error("bot:",e))},350)}
+function botStop(){clearInterval(botTimer);botTimer=null;botBusy=false}
+const botSig=()=>[state.game,state.started,state.turn,state.tttTurn,state.activeCard?.id,state.mem?.open?.length,state.pw?.round,state.pw?.turnEnd,state.c4?.round,state.gs?.round].join("|");
+async function botTick(){
+ if(!solo||!state||!me||!room)return;
+ botWatchMemory();
+ if(botBusy||busy||answering)return;
+ const c=state.activeCard;let job=null,who=null;
+ if(c){
+  if(!isBot(c.ownerId))return;
+  who=playerById(c.ownerId);job=()=>botCard(c,who);
+ }else if(state.started){
+  const id=currentTurnId();if(!isBot(id))return;
+  who=playerById(id);
+  const g=state.game;
+  if(g==="snake")job=()=>roll(who);
+  else if(g==="ttt")job=()=>gate(botTttCell(who),who);
+  else if(g==="c4"){if(state.c4?.over)return;job=()=>c4Drop(botC4Col(who),who)}
+  else if(g==="memory"){if(state.mem?.over||state.mem?.open.length>=2)return;job=()=>memFlip(botMemPick(),who)}
+  else if(g==="guess"){if(state.gs?.over)return;job=()=>submitGuess(botGuess(),who)}
+  else if(g==="perang"){if(state.pw?.over||pwc.anim||pwc.fire)return;job=()=>botPerang(who)}
+ }
+ if(!who||!job)return;
+ botBusy=true;
+ try{
+  const sig=botSig();
+  // Waktu "berpikir" supaya tidak terasa instan; kartu soal diberi waktu lebih lama agar sempat dibaca.
+  await delay((c?1800:state.game==="memory"&&state.mem?.open.length===1?900:1000)+Math.random()*700);
+  if(!solo||!state||botSig()!==sig)return;
+  await job();
+ }finally{botBusy=false}
+}
+// ---- Kartu soal & tantangan ----
+async function botCard(c,who){
+ if(c.kind==="quiz"){
+  const q=BANK.quiz[c.idx],ok=Math.random()<botLv().quiz,wrong=q.a.map((_,i)=>i).filter(i=>i!==q.correct);
+  return answerQuiz(ok?q.correct:botRand(wrong),who);
+ }
+ return answerChallenge(Math.random()<.8?"done":"skip",who);
+}
+// ---- Tic Tac Toe ----
+function botTttCell(who){
+ const b=state.ttt,mine=state.symbols?.[who.id]||"O",opp=mine==="X"?"O":"X",lv=botLv();
+ const empty=b.map((v,i)=>v?-1:i).filter(i=>i>=0);
+ const find=sym=>empty.find(i=>{const t=b.slice();t[i]=sym;return !!winningLine(t)});
+ const w=find(mine);if(w!=null&&Math.random()<.5+lv.ttt/2)return w;
+ const bl=find(opp);if(bl!=null&&Math.random()<lv.ttt)return bl;
+ if(Math.random()<(1-lv.ttt)*.6)return botRand(empty);
+ if(empty.includes(4))return 4;
+ const corners=empty.filter(i=>[0,2,6,8].includes(i));
+ return corners.length?botRand(corners):botRand(empty);
+}
+// ---- Empat Berderet (minimax + alpha-beta) ----
+function c4Row(b,c){for(let r=C4H-1;r>=0;r--)if(b[r*C4W+c]<0)return r;return -1}
+function c4Eval(b,side){
+ let sc=0;
+ const win=(r,c,dr,dc)=>{
+  let m=0,o=0;
+  for(let k=0;k<4;k++){const v=b[(r+dr*k)*C4W+c+dc*k];if(v===side)m++;else if(v>=0)o++}
+  if(m&&o)return 0;
+  if(m===3)return 6;if(m===2)return 2;if(o===3)return -7;if(o===2)return -2;return 0;
+ };
+ for(let r=0;r<C4H;r++)for(let c=0;c<C4W;c++){
+  if(c+3<C4W)sc+=win(r,c,0,1);
+  if(r+3<C4H)sc+=win(r,c,1,0);
+  if(r+3<C4H&&c+3<C4W)sc+=win(r,c,1,1);
+  if(r+3<C4H&&c-3>=0)sc+=win(r,c,1,-1);
+  if(c===3&&b[r*C4W+c]===side)sc+=3;
+ }
+ return sc;
+}
+function c4Search(b,depth,alpha,beta,turn,side,last){
+ if(last>=0&&c4Win(b,last,1-turn))return (1-turn)===side?100000+depth:-100000-depth;
+ if(b.every(x=>x>=0))return 0;
+ if(depth===0)return c4Eval(b,side);
+ const maxi=turn===side;let best=maxi?-Infinity:Infinity;
+ for(const c of [3,2,4,1,5,0,6]){
+  const r=c4Row(b,c);if(r<0)continue;
+  const i=r*C4W+c;b[i]=turn;
+  const v=c4Search(b,depth-1,alpha,beta,1-turn,side,i);
+  b[i]=-1;
+  if(maxi){if(v>best)best=v;if(best>alpha)alpha=best}else{if(v<best)best=v;if(best<beta)beta=best}
+  if(alpha>=beta)break;
+ }
+ return best;
+}
+function botC4Col(who){
+ const g=state.c4,side=g.p.indexOf(who.id),lv=botLv(),b=g.b.slice();
+ const cols=[3,2,4,1,5,0,6].filter(c=>c4Row(b,c)>=0);
+ if(Math.random()<lv.c4r)return botRand(cols);
+ let best=-Infinity,pick=[];
+ for(const c of cols){
+  const i=c4Row(b,c)*C4W+c;b[i]=side;
+  const v=c4Search(b,lv.c4d-1,-Infinity,Infinity,1-side,side,i);
+  b[i]=-1;
+  if(v>best){best=v;pick=[c]}else if(v===best)pick.push(c);
+ }
+ return botRand(pick);
+}
+// ---- Kartu Memori: bot hanya mengingat kartu yang pernah terbuka (dan bisa lupa) ----
+function botWatchMemory(){
+ const m=state?.mem;if(state?.game!=="memory"||!m)return;
+ if(botMemo.round!==m.round){botMemo={round:m.round,seen:{}}}
+ m.open.forEach(i=>{botMemo.seen[i]=m.cards[i]});
+ Object.keys(m.done).forEach(i=>delete botMemo.seen[i]);
+}
+function botMemPick(){
+ const m=state.mem,lv=botLv();botWatchMemory();
+ const free=m.cards.map((_,i)=>i).filter(i=>m.done[i]==null&&!m.open.includes(i));
+ const rem=Object.entries(botMemo.seen).filter(([i])=>free.includes(+i)&&Math.random()<lv.mem).map(([i,v])=>[+i,v]);
+ if(m.open.length===1){
+  const v=m.cards[m.open[0]],hit=rem.find(([i,x])=>x===v);
+  if(hit)return hit[0];
+ }else{
+  for(const [i,v] of rem){const j=rem.find(([k,x])=>k!==i&&x===v);if(j)return i}
+ }
+ const unknown=free.filter(i=>!(i in botMemo.seen));
+ return botRand(unknown.length?unknown:free);
+}
+// ---- Tebak Angka: pencarian biner dengan sedikit noise ----
+function botGuess(){
+ const g=state.gs,lv=botLv(),mid=Math.floor((g.lo+g.hi)/2);
+ const n=mid+Math.round((Math.random()-.5)*2*lv.guess*(g.hi-g.lo));
+ return Math.max(g.lo,Math.min(g.hi,n));
+}
+// ---- Perang Artileri: cari sudut & tenaga lewat simulasi lintasan, lalu beri galat sesuai level ----
+function pwBotSearch(si,wk){
+ const o=pwc.p[si],en=pwc.p[1-si],oy=o.y-14,ex=en.x,ey=en.y-10,R=SENJATA[wk].r;
+ let best=null;
+ const tryAim=(deg,j)=>{
+  const th=deg*Math.PI/180,bid={x:o.x+Math.cos(th)*j,y:oy+Math.sin(th)*j};
+  const r=pwTrace(si,wk,bid,false);if(!r.boom)return;
+  const dE=Math.hypot(r.boom.x-ex,r.boom.y-ey),dS=Math.hypot(r.boom.x-o.x,r.boom.y-(o.y-10));
+  const sc=dE+(dS<R+16?250:0);
+  if(!best||sc<best.sc)best={sc,dE,deg,j,bid,boom:r.boom};
+ };
+ for(let deg=-178;deg<=-2;deg+=2)for(let j=54;j<=198;j+=9)tryAim(deg,j);
+ if(best){const d0=best.deg,j0=best.j;for(let d=d0-3;d<=d0+3;d+=.5)for(let j=j0-9;j<=j0+9;j+=1.5)tryAim(d,Math.max(40,Math.min(210,j)))}
+ return best;
+}
+async function botPerang(who){
+ const pw=state.pw;if(!pw||pw.over)return;
+ pwEnsure();
+ const si=pw.ids.indexOf(who.id),lv=botLv();
+ pwc.p=pw.ids.map(id=>({id,x:pw.pos[id].x,y:pw.pos[id].y,vx:0,vy:0,hp:pw.hp[id]}));
+ let best=pwBotSearch(si,"bomb");
+ // Jika belum ada tembakan dekat, coba geser posisi dulu (mendekat, lalu menjauh) dan pakai posisi yang lebih baik.
+ if(!best||best.dE>70){
+  const o=pwc.p[si],en=pwc.p[1-si],x0=o.x,y0=o.y;
+  let moved=false;
+  for(const dir of [Math.sign(en.x-o.x)||1,-(Math.sign(en.x-o.x)||1)]){
+   pwc.langkah=100;o.x=x0;o.y=y0;o.vx=o.vy=0;
+   for(let k=0;k<30;k++)pwJalan(o,dir);
+   for(let k=0;k<400;k++){pwFisika(o);if(o.hp<=0||(pwDiTanah(o)&&o.vy===0))break}
+   const b2=o.hp>0?pwBotSearch(si,"bomb"):null;
+   if(b2&&(!best||b2.sc<best.sc-15)){best=b2;moved=true;break}
+  }
+  if(!moved){o.x=x0;o.y=y0;o.vx=o.vy=0}   // tetap di tempat; posisi baru (jika ada) tersimpan oleh pwFire
+ }
+ const o=pwc.p[si];
+ // Pilih senjata: Pantul kadang lebih tepat; Mega dipakai sekali saat peluangnya bagus.
+ let wk="bomb",pick=best;
+ if(pw.mega[who.id]&&(Math.random()<lv.mega||pwc.p[1-si].hp<=55)){const m=pwBotSearch(si,"mega");if(m&&(!pick||m.dE<=pick.dE+8)&&m.dE<60){wk="mega";pick=m}}
+ if(wk==="bomb"){const p2=pwBotSearch(si,"pantul");if(p2&&(!pick||p2.dE<pick.dE-12)){wk="pantul";pick=p2}}
+ let bid;
+ if(pick){
+  const e=lv.aim,th=(pick.deg+(Math.random()*2-1)*e)*Math.PI/180,j=pick.j*(1+(Math.random()*2-1)*e*.012);
+  bid={x:o.x+Math.cos(th)*j,y:o.y-14+Math.sin(th)*j};
+ }else bid={x:o.x+(Math.random()<.5?-80:80),y:o.y-90};
+ pwc.bidik=bid;
+ await pwFire(who,wk);
+}
+
 // ===== Start-up =====
+$("botlevel").innerHTML=Object.entries(BOT_LEVELS).map(([k,v])=>`<option value="${k}" ${k==="normal"?"selected":""}>${v.label}</option>`).join("");
+syncBotCount();
 if(new URLSearchParams(location.search).get("room"))$("roomcode").value=new URLSearchParams(location.search).get("room");

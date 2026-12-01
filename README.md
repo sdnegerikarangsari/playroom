@@ -1,7 +1,10 @@
-# PLAYROOM Multiplayer — Update 17
+# PLAYROOM Multiplayer — Update 18
 
-- **Mode papan Ular Tangga**: ⚡ Cepat (40 kotak), 🚶 Sedang (75 kotak), 🏁 Penuh (100 kotak, default). Dipilih host di pengaturan room. Jumlah tangga/ular, kotak soal/tantangan, dan finis menyesuaikan ukuran papan.
-- **Refresh tidak lagi memutus permainan**: sesi pemain disimpan di browser dan otomatis tersambung kembali ke room. Status host dibaca dari database.
+- **Perang Artileri: lingkaran kawah hilang.** Bekas ledakan kini berupa lubang tak beraturan (bentuknya sama untuk semua pemain dan sama dengan peta tabrakan), tanpa garis lingkaran; tepinya dibuat gosong halus. Efek ledakan memakai gradien lembut.
+- **Main sendiri lawan bot untuk SEMUA game** (Ular Tangga, Tic Tac Toe, Empat Berderet, Kartu Memori, Perang Artileri, Tebak Angka). Tombol "🤖 Main lawan bot" ada di beranda; jumlah bot (sesuai batas pemain tiap game) dan level (Mudah/Sedang/Sulit) bisa diatur di beranda maupun di pengaturan room. Berjalan sepenuhnya di browser, tanpa Supabase/internet. Semua aturan, skor, ronde berulang, dan tantangan tetap berlaku; bot ikut menjawab soal dan tantangan.
+  - Empat Berderet: minimax; Tic Tac Toe: menang/blokir/tengah; Kartu Memori: hanya mengingat kartu yang pernah terbuka; Tebak Angka: pencarian biner; Perang Artileri: mensimulasikan lintasan untuk mencari sudut & tenaga, bisa bergeser posisi dan memilih senjata.
+- **Mode 21+ disamarkan.** Pilihan 21+, pasangan, dan tema Sensual tersembunyi. Ketuk ikon dadu 🎲 di pojok kiri atas 5 kali untuk memunculkannya (ikon berubah 🌹); ketuk 5 kali lagi untuk menyembunyikan. Pilihan diingat di browser.
+- Aplikasi tidak lagi error jika skrip Supabase gagal dimuat (mode solo tetap bisa dipakai).
 
 ---
 # PLAYROOM Multiplayer — Update 16
@@ -57,6 +60,18 @@ Jalankan `update_games.sql` (menggantikan `update_hangman.sql`).
 - **Efek suara**: dadu, langkah pion, jawaban benar/salah, kartu soal/tantangan, tangga, ular, menang, dan seri. Suara dibuat langsung di browser (tanpa file audio). Tombol 🔊/🔇 di pojok kanan atas untuk mematikan suara; pilihan disimpan di browser.
 
 Catatan: browser memblokir suara sampai pengguna berinteraksi dengan halaman sekali (klik/sentuh).
+
+## Update 17 — Perang Artileri
+- Game baru **Perang Artileri** (2 pemain, bergiliran, 30 detik per giliran) dibuat dari panduan `panduan-game-perang.md`.
+- Aturan: 100 HP per pemain, angin acak -3 sampai 3 tiap giliran, medan hancur terkena ledakan, jatuh ke jurang berarti kalah.
+- Senjata: 💣 Bom, 🏀 Pantul (memantul sampai 3 kali), dan 💥 Mega (sekali per pemain).
+- Pilihan **arena** (7 arena) ada di pengaturan room. Arena 3–6 (Hutan, Luar Angkasa, Gurun, Gunung Api) berasal dari panduan. Arena 0–2 dibuat ulang karena file HTML asli tidak disertakan.
+- Pemain yang terkena tembakan mendapat kartu tantangan (sama seperti game lain; hanya aktif di mode 21+).
+- Sinkronisasi: penembak menghitung lintasan dan hasilnya (kawah, HP, posisi) disimpan di room. Lawan memutar ulang lintasan yang sama.
+- Kontrol: ketuk/geser medan untuk membidik, ◀ ▶ atau A/D untuk jalan, ⤒ atau Spasi untuk lompat, 🎯 Tembak atau F/Enter. Host bisa melewati giliran jika pemain tidak aktif.
+- Belum termasuk dari panduan: roda/dadu untuk pihak yang kalah (saat ini pihak yang kalah hanya mendapat kartu tantangan), efek suara animasi karakter, dan peti hadiah.
+
+Catatan SQL: jalankan ulang `update_games.sql` agar tabel `rooms` menerima game `perang`.
 
 ## Update 11
 - **Game baru: Tebak Kata** (2–6 pemain). Pemain bergiliran menebak huruf dari kata Indonesia dengan petunjuk. Nyawa dipakai bersama (6). Setiap huruf benar memberi poin sesuai jumlah kemunculannya. Kata yang terbongkar atau nyawa yang habis mengakhiri ronde, dan host bisa lanjut ke ronde berikutnya dengan skor yang tetap tersimpan.
