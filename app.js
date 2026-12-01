@@ -175,7 +175,7 @@ const DEFAULT_PCT=65,PCT_MIN=30,PCT_MAX=70,ENDPOINTS=28;
 function randCode(){return Math.random().toString(36).substring(2,8).toUpperCase()}
 function randomChar(){return CHARS[Math.floor(Math.random()*CHARS.length)]}
 function filterChars(q){q=q.trim();return CHARS.filter(c=>!q||c.includes(q))}
-function show(id){$("home").classList.toggle("hidden",id!=="home");$("room").classList.toggle("hidden",id!=="room")}
+function show(id){if(id==="room")secretRoom=false;$("home").classList.toggle("hidden",id!=="home");$("room").classList.toggle("hidden",id!=="room");applySecret()}
 function modal(title,html){$("modtitle").textContent=title;$("modbody").innerHTML=html;$("modal").classList.remove("hidden")}
 function closeModal(){$("modal").classList.add("hidden")}
 $("modalclose").onclick=closeModal;
@@ -304,19 +304,19 @@ function renderCharacters(){
 renderCharacters();
 $("gameselect").innerHTML=GAMES.map(g=>`<option value="${g.id}">${g.icon} ${g.name}</option>`).join("");
 // Mode 21+ disamarkan: tersembunyi sampai ikon dadu di pojok kiri atas diketuk 5 kali (ketuk 5 kali lagi untuk menyembunyikan).
-let secretOn=false;try{secretOn=localStorage.getItem("pr21")==="1"}catch(e){}
+let secretOn=false,secretRoom=false;   // tidak disimpan: tiap kunjungan mulai dalam keadaan tersembunyi
 const PUBLIC_DESC={c4:"2 pemain • jatuhkan bidak, sejajarkan empat",memory:"2–6 pemain • cocokkan pasangan emoji",perang:"2 pemain • bergiliran • bidik, tembak, hancurkan lawan",guess:"2–6 pemain • cari angka rahasia 1–100"};
 function paintGames(){$("gamesList").innerHTML=GAMES.map(g=>`<article><div class="gameicon">${g.icon}</div><h2>${g.name}</h2><p>${secretOn?g.desc:(PUBLIC_DESC[g.id]||g.desc)}</p></article>`).join("")}
 function applySecret(){
  document.body.classList.toggle("adult-ok",secretOn);
- const bi=document.querySelector(".brandicon");if(bi)bi.textContent=secretOn?"🌹":"🎲";
+ const bi=document.querySelector(".brandicon");if(bi)bi.textContent=(room?secretRoom:secretOn)?"🌹":"🎲";
  if(!secretOn){$("adultmode").checked=false;$("pairmode").checked=false;if($("themeselect").value==="sensual"){$("themeselect").value="cerah";if(!room)applyTheme("cerah")}}
  paintGames();
 }
 {let taps=0,tm=null;const bi=document.querySelector(".brandicon");
  if(bi){bi.style.cursor="default";bi.onclick=()=>{
   taps++;clearTimeout(tm);tm=setTimeout(()=>taps=0,2500);
-  if(taps>=5){taps=0;secretOn=!secretOn;try{localStorage.setItem("pr21",secretOn?"1":"0")}catch(e){}applySecret();if(room&&state)render()}}}}
+  if(taps>=5){taps=0;if(room&&state){secretRoom=!secretRoom;applySecret();render()}else{secretOn=!secretOn;applySecret()}}}}}
 applySecret();
 $("themeselect").onchange=()=>applyTheme($("themeselect").value);
 function syncBotCount(){const g=GAME_BY[$("gameselect").value]||GAMES[0],sel=$("botcount"),cur=Math.min(+sel.value||1,g.max-1);
@@ -395,13 +395,13 @@ function renderLobby(){
  const fp=playerById(d.first),summary=`${gameName} • giliran pertama: ${fp?fp.nick:"acak"}${d.game==="snake"?` • ${pct}% kotak soal & tantangan`:""}${d.adult?" • 🔥 21+":""}${d.pair&&d.adult?" • 💞 pasangan":""}`;
  const settingsHtml=host
   ?`<div class="settings-card"><div class="settings-head"><h3>⚙️ Pengaturan room</h3><span class="muted small">Bisa diubah sebelum game dimulai</span></div>
-   <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option><option value="sensual" ${d.theme==="sensual"?"selected":""} ${secretOn||d.theme==="sensual"?"":"hidden"}>🌹 Sensual (romantis)</option></select></label>
+   <label class="field">Tema tampilan<select id="setTheme"><option value="cerah" ${d.theme==="cerah"?"selected":""}>☀️ Cerah</option><option value="senja" ${d.theme==="senja"?"selected":""}>🌅 Senja (hangat)</option><option value="malam" ${d.theme==="malam"?"selected":""}>🌙 Malam (gelap)</option><option value="sensual" ${d.theme==="sensual"?"selected":""} ${secretRoom||d.theme==="sensual"?"":"hidden"}>🌹 Sensual (romantis)</option></select></label>
    <label class="field">Jenis game<select id="setGame">${GAMES.map(g=>`<option value="${g.id}" ${d.game===g.id?"selected":""}>${g.icon} ${g.name}</option>`).join("")}</select></label>
    ${solo?`<label class="field">Jumlah bot<select id="setBots">${Array.from({length:Math.max(1,G.max-1)},(_,i)=>`<option value="${i+1}" ${Math.min(Math.max(1,d.bots||1),Math.max(1,G.max-1))===i+1?"selected":""}>🤖 ${i+1} bot</option>`).join("")}</select></label>
    <label class="field">Level bot<select id="setBotLv">${Object.entries(BOT_LEVELS).map(([k,v])=>`<option value="${k}" ${(d.botLv||"normal")===k?"selected":""}>${v.label}</option>`).join("")}</select></label>`:""}
    <label class="field">Giliran pertama<select id="setFirst"><option value="random" ${d.first==="random"||!d.first?"selected":""}>🎲 Acak saat game dimulai</option>${players.map(p=>`<option value="${p.id}" ${d.first===p.id?"selected":""}>${escapeHtml(p.character||"🎮")} ${escapeHtml(p.nick)} jalan duluan</option>`).join("")}</select></label>
-   <label class="check" ${secretOn||d.adult?"":"hidden"}><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
-   <label class="check" ${secretOn||d.adult?"":"hidden"}><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
+   <label class="check" ${secretRoom||d.adult?"":"hidden"}><input type="checkbox" id="setAdult" ${d.adult?"checked":""}><span><b>Mode tantangan 21+</b><small>Tantangan dewasa ringan, sukarela, bisa dilewati.</small></span></label>
+   <label class="check" ${secretRoom||d.adult?"":"hidden"}><input type="checkbox" id="setPair" ${d.pair?"checked":""}><span><b>Mode pasangan 21+</b><small>Hanya aktif jika mode 21+ menyala.</small></span></label>
    ${d.game==="snake"?`<div class="pct-box"><label class="field">Kotak soal & tantangan: <b id="pctLabel">${pct}%</b><input type="range" id="setPct" min="${PCT_MIN}" max="${PCT_MAX}" step="1" value="${pct}"></label>
     <div class="layout-preview"><span>🧠 ${quizN} soal</span><span>🎯 ${chalN} tantangan</span><span>🪜🐍 ${ENDPOINTS} tangga/ular</span><span>⬜ ${plainN} biasa</span></div></div>`:""}
    ${d.game==="perang"?`<label class="field">Arena<select id="setArena">${PETA.map((a,i)=>`<option value="${i}" ${Number(d.arena)===i?"selected":""}>${a.nama}</option>`).join("")}</select></label>`:""}
