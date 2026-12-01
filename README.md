@@ -4,6 +4,8 @@
 - **Main sendiri lawan bot untuk SEMUA game** (Ular Tangga, Tic Tac Toe, Empat Berderet, Kartu Memori, Perang Artileri, Tebak Angka). Tombol "🤖 Main lawan bot" ada di beranda; jumlah bot (sesuai batas pemain tiap game) dan level (Mudah/Sedang/Sulit) bisa diatur di beranda maupun di pengaturan room. Berjalan sepenuhnya di browser, tanpa Supabase/internet. Semua aturan, skor, ronde berulang, dan tantangan tetap berlaku; bot ikut menjawab soal dan tantangan.
   - Empat Berderet: minimax; Tic Tac Toe: menang/blokir/tengah; Kartu Memori: hanya mengingat kartu yang pernah terbuka; Tebak Angka: pencarian biner; Perang Artileri: mensimulasikan lintasan untuk mencari sudut & tenaga, bisa bergeser posisi dan memilih senjata.
 - **Mode 21+ disamarkan.** Pilihan 21+, pasangan, dan tema Sensual tersembunyi. Ketuk ikon dadu 🎲 di pojok kiri atas 5 kali untuk memunculkannya (ikon berubah 🌹); ketuk 5 kali lagi untuk menyembunyikan. Pilihan diingat di browser.
+- **Tampilan Glass**: panel, kartu, pemain, input, dan modal kini kaca tembus pandang dengan blur dan latar berwarna (semua tema). Tata letak lobi, header (menempel di atas), dan daftar pemain dirapikan.
+- **Perbaikan 21+ di room**: pilihan yang disembunyikan sebelumnya tetap tampil karena CSS menimpa atribut `hidden`; sekarang benar-benar tersembunyi.
 - Aplikasi tidak lagi error jika skrip Supabase gagal dimuat (mode solo tetap bisa dipakai).
 
 ---

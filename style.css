@@ -404,3 +404,57 @@ body[data-theme="sensual"] .dice{background:#f8e6ee}
 .solo-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .solo-row select:disabled{opacity:.7}
 .adult-only{display:none!important}body.adult-ok .adult-only{display:revert!important}body.adult-ok label.adult-only{display:flex!important}
+
+/* ===== Perbaikan: atribut hidden harus menang atas display:flex ===== */
+[hidden]{display:none!important}
+
+/* ===== Tampilan Glass (glassmorphism) ===== */
+/* Semua komponen memakai var(--card)/var(--soft); di sini keduanya dibuat tembus pandang + blur, jadi tema lama ikut berubah. */
+:root{--card:rgba(255,255,255,.52);--soft:rgba(255,255,255,.38);--line:rgba(255,255,255,.75);
+ --glass-strong:rgba(255,255,255,.82);--edge:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25);
+ --orb1:#7c83ff;--orb2:#2dd4bf;--orb3:#f9a8d4;--blur:18px;
+ --shadow:0 12px 36px -14px rgba(40,50,110,.35)}
+body[data-theme="senja"]{--card:rgba(255,248,240,.55);--soft:rgba(255,244,232,.42);--line:rgba(255,255,255,.7);--glass-strong:rgba(255,248,240,.86);--orb1:#fb923c;--orb2:#f472b6;--orb3:#fde047}
+body[data-theme="malam"]{--card:rgba(28,40,72,.48);--soft:rgba(40,56,100,.4);--line:rgba(255,255,255,.14);--glass-strong:rgba(22,31,58,.88);--edge:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);--orb1:#4f46e5;--orb2:#0ea5a4;--orb3:#7c3aed;--shadow:0 14px 40px -14px rgba(0,0,0,.65)}
+body[data-theme="sensual"]{--card:rgba(66,20,44,.5);--soft:rgba(90,28,60,.42);--line:rgba(255,170,205,.2);--glass-strong:rgba(44,14,30,.9);--edge:inset 0 1px 0 rgba(255,190,215,.18),inset 0 -1px 0 rgba(255,190,215,.05);--orb1:#e5457f;--orb2:#f3bf82;--orb3:#8e1d4f;--shadow:0 14px 40px -14px rgba(0,0,0,.7)}
+/* Latar berwarna agar blur terlihat */
+body{background:var(--bg)!important}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+ background:radial-gradient(520px 420px at 12% 8%,var(--orb1),transparent 70%),radial-gradient(560px 460px at 92% 12%,var(--orb2),transparent 70%),radial-gradient(620px 520px at 55% 105%,var(--orb3),transparent 70%);
+ opacity:.55;filter:blur(30px)}
+body[data-theme="malam"]::before,body[data-theme="sensual"]::before{opacity:.5}
+/* Permukaan kaca */
+.card,.settings-card,.lobby-edit,.games article,.player,.score,.log,.connection,.qcard,.pct-box,.check,.waiting,.legend span,.turnbar,.char-option,.solo-box,.winner-banner,.guess-card,.ttt-wrap,.layout-preview span,button.secondary,.icon-btn,select,input{
+ -webkit-backdrop-filter:blur(var(--blur)) saturate(165%);backdrop-filter:blur(var(--blur)) saturate(165%);box-shadow:var(--edge),var(--shadow)}
+.card,.settings-card,.lobby-edit,.games article,.qcard,.waiting,.solo-box{border:1px solid var(--line);border-radius:var(--r-lg)}
+.player,.score,.log,.pct-box,.check,.legend span,.char-option,.layout-preview span,select,input,button.secondary,.connection,.icon-btn{border:1px solid var(--line)}
+.pct-box,.check,.log,.char-option,.layout-preview span,select,input,.legend span{box-shadow:var(--edge)}
+select,input{background:var(--soft)}
+select option{background:#fff;color:#1c2740}
+body[data-theme="malam"] select option,body[data-theme="sensual"] select option{background:#1a1230;color:#f3e8ff}
+.waiting{background:linear-gradient(135deg,rgba(18,179,166,.18),var(--card))!important;border-color:rgba(18,179,166,.35)!important}
+button:not(.secondary):not(.danger):not(.pw-btn):not(.tcell):not(.c4cell):not(.memcard):not(.answer):not(.char-option){box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px -10px var(--brand)}
+button.secondary:hover,.char-option:hover{background:var(--glass-strong)}
+.player.turn,.score.turn{box-shadow:var(--edge),0 0 0 3px color-mix(in srgb,var(--brand) 28%,transparent),var(--shadow)}
+.eyebrow,.roomcode{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line)}
+body[data-theme="malam"] .eyebrow,body[data-theme="malam"] .roomcode,body[data-theme="sensual"] .eyebrow,body[data-theme="sensual"] .roomcode{background:rgba(255,255,255,.1)}
+/* Modal: kaca lebih pekat agar teks terbaca */
+.modal{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modalbox{background:var(--glass-strong);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--line);box-shadow:var(--edge),0 30px 70px -20px rgba(15,23,42,.55)}
+.qcard.in-modal{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:0}
+.board,.ttt,.c4board,.memgrid{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Tata letak: header & lobi lebih rapi */
+.topbar{padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);-webkit-backdrop-filter:blur(var(--blur)) saturate(165%);backdrop-filter:blur(var(--blur)) saturate(165%);box-shadow:var(--edge),var(--shadow);position:sticky;top:10px;z-index:20}
+.room-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:12px 0}
+.room-controls{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.lobby-grid .settings-card,.lobby-grid .lobby-edit{margin:0}
+.settings-card select,.settings-card label.field,.lobby-edit input{max-width:none}
+.settings-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.waiting{margin-top:16px}
+@media(max-width:860px){.lobby-grid{grid-template-columns:1fr}.topbar{position:static}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :root{--card:rgba(255,255,255,.92)}body[data-theme="malam"]{--card:rgba(28,40,72,.96)}body[data-theme="sensual"]{--card:rgba(66,20,44,.96)}body[data-theme="senja"]{--card:rgba(255,248,240,.95)}}
+.lobby-grid{margin-top:12px}
+.turnbar,.ttt-wrap,.guess-card{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
