@@ -122,3 +122,10 @@ Tidak perlu SQL tambahan. Perubahan disimpan di kolom `state` (jsonb) yang sudah
 4. Refresh browser secara paksa (Ctrl+F5).
 
 Catatan: mode dewasa hanya untuk orang dewasa yang menyetujui bersama; tantangan dapat dilewati. Prototype ini masih melakukan validasi jawaban di sisi client, jadi kunci jawaban ikut terbaca oleh browser. Untuk permainan publik, pindahkan validasi jawaban ke Supabase (RPC/Edge Function) dan batasi kebijakan RLS.
+
+## Update 20
+- **HP:** header & hero lebih ringkas (1 baris navbar, statistik 4 kolom, volume/koneksi disembunyikan di beranda).
+- **Ular Tangga:** dadu 3D besar dengan titik jelas; pilihan ukuran papan **36 / 64 / 100 kotak** di lobi.
+- **Tantangan kalah (semua game):** yang kalah mendapat 2 kartu — (1) buka kartu, (2) turuti perintah pemenang. Mode non-21+ memakai kartu bersih.
+- **Bot:** kartu milik bot diselesaikan otomatis (tanpa modal), hanya tercatat di log.
+- **Perang Artileri:** peluru terbang dulu → ledakan → baru pemain terdorong & HP turun dengan halus.

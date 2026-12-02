@@ -669,3 +669,47 @@ body.view-home footer{border-top:1px solid rgba(255,255,255,.22);margin-top:26px
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 #mulai .character-grid{height:440px}
+
+/* ===== Dadu 3D Ular Tangga (jelas & besar) ===== */
+.dicestage{width:100px;height:100px;perspective:540px}
+.d3{--d:78px;position:relative;width:var(--d);height:var(--d);transform-style:preserve-3d;z-index:1}
+.d3.rolling{animation:tumble 1.25s cubic-bezier(.3,.75,.4,1) both}
+.d3.landed{animation:landed .45s ease-out}
+.d3-in{position:absolute;inset:0;transform-style:preserve-3d}
+.d3 .face{padding:13px;border-radius:calc(var(--d)*.22)}
+.d3 .face i{width:calc(var(--d)*.2);height:calc(var(--d)*.2)}
+.d3 .face.front{transform:translateZ(calc(var(--d)/2))}.d3 .face.back{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.d3 .face.right{transform:rotateY(90deg) translateZ(calc(var(--d)/2))}.d3 .face.left{transform:rotateY(-90deg) translateZ(calc(var(--d)/2))}
+.d3 .face.top{transform:rotateX(90deg) translateZ(calc(var(--d)/2))}.d3 .face.bottom{transform:rotateX(-90deg) translateZ(calc(var(--d)/2))}
+.diceshadow{width:70px;margin-left:-35px;bottom:2px}
+.qcard.challenge .challenge-text b{color:var(--brand)}
+
+/* ===== HP: bagian atas lebih ringkas ===== */
+@media(max-width:600px){
+ .d3{--d:64px}.dicestage{width:84px;height:84px}
+ .topbar{padding:8px 10px;gap:8px}
+ .brandtext{font-size:.95rem;letter-spacing:1px}
+ .brandicon{width:32px;height:32px;font-size:1rem}
+ .topright{gap:6px;flex-wrap:nowrap;margin-left:auto}
+ .topright .vol{display:none}
+ .topright .icon-btn{width:36px;height:36px}
+ body.view-home .connection{display:none}
+ body.view-home #app{padding:8px 12px 0}
+ .hero{padding:6px 0 0;gap:8px}
+ .hero h1{font-size:2.15rem;margin:.25em 0 .2em}
+ .hero p{font-size:.95rem;line-height:1.5}
+ .hero .eyebrow{font-size:.62rem;padding:5px 12px}
+ .hero-cta{margin:14px 0 14px;gap:8px;flex-wrap:nowrap;width:100%}
+ .hero-cta .btn-glass{flex:1;padding:12px 10px;font-size:.9rem}
+ .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+ .hero-stats li{min-width:0;padding:8px 4px;border-radius:14px}
+ .hero-stats b{font-size:1.1rem}.hero-stats span{font-size:.62rem}
+ .chev{display:none}
+ .dice-scene{height:250px}.dice-pair{transform:translateX(-50%) scale(.82);top:0}
+ .podium{width:280px;height:120px}
+ .section{padding:40px 0 4px}
+ .feature{padding:44px 0 24px}
+}
+.game-side .dicewrap{margin:18px 0 8px;gap:18px}
+.dicestage{width:112px;height:112px;margin:4px}
+@media(max-width:600px){.game-side .dicewrap{margin:12px 0 6px}.dicestage{width:92px;height:92px}}
