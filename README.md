@@ -129,3 +129,6 @@ Catatan: mode dewasa hanya untuk orang dewasa yang menyetujui bersama; tantangan
 - **Tantangan kalah (semua game):** yang kalah mendapat 2 kartu — (1) buka kartu, (2) turuti perintah pemenang. Mode non-21+ memakai kartu bersih.
 - **Bot:** kartu milik bot diselesaikan otomatis (tanpa modal), hanya tercatat di log.
 - **Perang Artileri:** peluru terbang dulu → ledakan → baru pemain terdorong & HP turun dengan halus.
+
+## Update 21
+- **Porsi tantangan 21+ / LDR (Ular Tangga):** saat mode 21+ aktif, muncul slider 10–90% untuk menentukan berapa banyak kotak event yang berisi tantangan (sisanya soal). Mode 21+ biasa dan mode pasangan (LDR) punya pengaturan sendiri; pratinjau jumlah kotak ikut berubah.
