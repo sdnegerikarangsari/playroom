@@ -10,10 +10,14 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236366f1'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="view-home">
 <div id="app">
+  <span id="top"></span>
   <header class="topbar">
     <div class="brand"><span class="brandicon">🎲</span><span class="brandtext">PLAYROOM</span></div>
+    <nav class="navlinks" aria-label="Navigasi">
+      <a href="#top" class="on">Beranda</a><a href="#gamesSection">Game</a><a href="#mulai">Mulai</a><a href="#fitur">Fitur</a>
+    </nav>
     <div class="topright">
       <button id="music" class="icon-btn secondary" type="button" title="Musik">🎵</button>
       <input id="musicVol" class="vol" type="range" min="0" max="1" step="0.05" value="0.5" title="Volume musik" aria-label="Volume musik">
@@ -26,11 +30,45 @@
     <!-- BERANDA -->
     <section id="home" class="home">
       <div class="hero">
-        <span class="eyebrow">MULTIPLAYER • PARTY GAME</span>
-        <h1>Main bareng,<br><span>seru bersama.</span></h1>
-        <p>Buat room, ajak teman, atau main sendiri melawan bot.</p>
+        <div class="hero-copy">
+          <span class="eyebrow">MULTIPLAYER • PARTY GAME</span>
+          <h1>Main, Seru,<br><span>Taklukkan!</span></h1>
+          <p>Lempar dadu ke dunia permainan tanpa batas! Buat room, ajak teman, bersaing bersama, atau latihan sendiri melawan bot — enam game klasik siap dimainkan.</p>
+          <div class="hero-cta">
+            <a class="btn-glass primary" href="#mulai">✨ Mulai main</a>
+            <a class="btn-glass" href="#gamesSection">🎮 Lihat game</a>
+          </div>
+          <ul class="hero-stats">
+            <li><b>6</b><span>game seru</span></li>
+            <li><b>2–6</b><span>pemain</span></li>
+            <li><b>3</b><span>level bot</span></li>
+            <li><b>0</b><span>perlu instal</span></li>
+          </ul>
+        </div>
+        <div class="hero-stage" aria-label="Dadu 3D">
+          <span class="chev" aria-hidden="true"></span>
+          <button id="rollHero" class="btn-glass roll" type="button">LEMPAR DADU!</button>
+          <div class="dice-scene">
+            <div class="dice-pair"><div class="cube c1"><div class="cube-in" id="cube1"></div></div><div class="cube c2"><div class="cube-in" id="cube2"></div></div></div>
+            <div class="podium" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="chip-f f1">🐍</span><span class="chip-f f2">⭕</span><span class="chip-f f3">🔴</span><span class="chip-f f4">🃏</span><span class="chip-f f5">🎯</span><span class="chip-f f6">🔢</span>
+          </div>
+          <div id="rollResult" class="roll-result" aria-live="polite">Ketuk tombol untuk melempar!</div>
+        </div>
       </div>
 
+      <section id="gamesSection" class="section">
+        <div class="section-head"><h2>Jelajahi dunia permainan!</h2><p>Pilih game favoritmu, lalu mulai dalam hitungan detik.</p></div>
+        <div class="carousel">
+          <button id="carPrev" class="car-btn" type="button" aria-label="Sebelumnya">‹</button>
+          <div class="track" id="gamesList"></div>
+          <button id="carNext" class="car-btn" type="button" aria-label="Berikutnya">›</button>
+        </div>
+        <div class="dots" id="gameDots"></div>
+      </section>
+
+      <section id="mulai" class="section">
+        <div class="section-head"><h2>Siap bermain?</h2><p>Atur profil, buat atau gabung room — atau langsung lawan bot.</p></div>
       <div class="home-grid">
         <div class="card">
           <h3 class="card-title">1. Profil kamu</h3>
@@ -88,7 +126,27 @@
         </div>
       </div>
 
-      <div class="games" id="gamesList"></div>
+      </section>
+
+      <section id="fitur" class="section feature">
+        <div class="mascot-wrap">
+          <div class="mascot"><span class="m-glow"></span><div class="m-body"><span id="mascotFace" class="m-face">🐸</span></div><span class="m-badge">🎮</span><span class="m-shadow"></span><i class="sp s1">✦</i><i class="sp s2">✧</i><i class="sp s3">✦</i></div>
+          <small>Karakter ini adalah pilihanmu — ganti di bagian profil!</small>
+        </div>
+        <div class="feature-copy">
+          <h2>Beragam pilihan game</h2>
+          <p>PLAYROOM menghadirkan permainan klasik — Ular Tangga, Tic Tac Toe, Empat Berderet, Kartu Memori, Perang Artileri, dan Tebak Angka — untuk semua jenis pemain. Mau santai bareng teman atau serius mengejar kemenangan, selalu ada yang cocok.</p>
+          <div class="feature-grid">
+            <div class="f-card"><span>👥</span><b>Multiplayer real-time</b><small>Bagikan kode room, main bareng dari mana saja.</small></div>
+            <div class="f-card"><span>🤖</span><b>Lawan bot</b><small>Main sendiri, 3 level kesulitan, tanpa internet.</small></div>
+            <div class="f-card"><span>🧠</span><b>Soal & tantangan</b><small>Kartu pengetahuan dan tantangan seru di tiap ronde.</small></div>
+            <div class="f-card"><span>🎨</span><b>Tema & musik</b><small>Empat tema tampilan dengan musik latar berbeda.</small></div>
+          </div>
+          <ol class="steps">
+            <li><b>1</b><span>Buat room</span></li><li><b>2</b><span>Bagikan kode</span></li><li><b>3</b><span>Lempar dadu!</span></li>
+          </ol>
+        </div>
+      </section>
     </section>
 
     <!-- ROOM -->
@@ -124,7 +182,11 @@
     </div>
   </div>
 
-  <footer>PLAYROOM • Main dengan nyaman, saling menghormati, dan semua tantangan boleh dilewati.</footer>
+  <footer>
+    <div class="foot-brand"><span class="brandicon">🎲</span><b>PLAYROOM</b></div>
+    <div class="foot-links"><a href="#top">Beranda</a><a href="#gamesSection">Game</a><a href="#mulai">Mulai</a><a href="#fitur">Fitur</a></div>
+    <small>Main dengan nyaman, saling menghormati, dan semua tantangan boleh dilewati.</small>
+  </footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

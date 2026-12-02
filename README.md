@@ -6,6 +6,9 @@
 - **Mode 21+ disamarkan.** Pilihan 21+, pasangan, dan tema Sensual tersembunyi. Ketuk ikon dadu 🎲 di pojok kiri atas 5 kali untuk memunculkannya (ikon berubah 🌹); ketuk 5 kali lagi untuk menyembunyikan. Pilihan diingat di browser.
 - **Tampilan Glass**: panel, kartu, pemain, input, dan modal kini kaca tembus pandang dengan blur dan latar berwarna (semua tema). Tata letak lobi, header (menempel di atas), dan daftar pemain dirapikan.
 - **Perbaikan 21+ di room**: pilihan yang disembunyikan sebelumnya tetap tampil karena CSS menimpa atribut `hidden`; sekarang benar-benar tersembunyi.
+- **Desain ulang beranda (terinspirasi landing page "Peley")**: wadah biru membulat di atas latar gelap, navbar kaca dengan menu (Beranda/Game/Mulai/Fitur), hero "Main, Seru, Taklukkan!" dengan dadu 3D di atas podium kaca (tombol *LEMPAR DADU!* melempar dadu betulan, ada hasil & suara), carousel kartu game isometrik berlabel warna (geser/panah/titik; ketuk kartu = memilih game), bagian "Siap bermain?", bagian fitur dengan maskot (memakai karakter pilihanmu), langkah cepat, dan footer. Keempat tema tetap ada: warna wadah, cahaya, dan tombol mengikuti tema.
+- **Liquid Glass**: tepi gradien berkilau, kilau permukaan, blur + saturasi, kedalaman berlapis di semua panel, kartu, pemain, dan modal.
+- **Lobi tanpa ruang kosong**: tiga kolom (pengaturan, profil, kartu info game berisi cara main, jumlah pemain, dan meter kesiapan); tombol Mulai pindah ke sisi daftar pemain.
 - Aplikasi tidak lagi error jika skrip Supabase gagal dimuat (mode solo tetap bisa dipakai).
 
 ---

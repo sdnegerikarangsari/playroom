@@ -175,7 +175,7 @@ const DEFAULT_PCT=65,PCT_MIN=30,PCT_MAX=70,ENDPOINTS=28;
 function randCode(){return Math.random().toString(36).substring(2,8).toUpperCase()}
 function randomChar(){return CHARS[Math.floor(Math.random()*CHARS.length)]}
 function filterChars(q){q=q.trim();return CHARS.filter(c=>!q||c.includes(q))}
-function show(id){if(id==="room")secretRoom=false;$("home").classList.toggle("hidden",id!=="home");$("room").classList.toggle("hidden",id!=="room");applySecret()}
+function show(id){if(id==="room")secretRoom=false;document.body.classList.toggle("view-home",id==="home");$("home").classList.toggle("hidden",id!=="home");$("room").classList.toggle("hidden",id!=="room");applySecret()}
 function modal(title,html){$("modtitle").textContent=title;$("modbody").innerHTML=html;$("modal").classList.remove("hidden")}
 function closeModal(){$("modal").classList.add("hidden")}
 $("modalclose").onclick=closeModal;
@@ -296,17 +296,109 @@ function renderCharacters(){
  const box=$("characterPicker");
  box.innerHTML=`<div class="character-tools"><input id="charSearch" placeholder="Cari emoji / karakter…"><button id="randomChar" class="secondary" type="button">🎲 Acak</button></div><div id="charGrid" class="character-grid"></div>`;
  const search=$("charSearch");
- const paint=()=>{const grid=$("charGrid");grid.innerHTML=filterChars(search.value).map(c=>`<button type="button" class="char-option ${c===selectedChar?"selected":""}" data-char="${c}">${c}</button>`).join("");grid.querySelectorAll(".char-option").forEach(b=>b.onclick=()=>{selectedChar=b.dataset.char;paint();});};
+ const paint=()=>{const grid=$("charGrid");grid.innerHTML=filterChars(search.value).map(c=>`<button type="button" class="char-option ${c===selectedChar?"selected":""}" data-char="${c}">${c}</button>`).join("");grid.querySelectorAll(".char-option").forEach(b=>b.onclick=()=>{selectedChar=b.dataset.char;paint();paintMascot();});};
  search.oninput=paint;
- $("randomChar").onclick=()=>{selectedChar=randomChar();paint();};
+ $("randomChar").onclick=()=>{selectedChar=randomChar();paint();paintMascot();};
  paint();
 }
 renderCharacters();
 $("gameselect").innerHTML=GAMES.map(g=>`<option value="${g.id}">${g.icon} ${g.name}</option>`).join("");
+// ===== Beranda: kartu game isometrik, carousel, dadu 3D, maskot =====
+const GAME_LOOK={
+ snake:{tag:"#22c55e",edge:"#b45309",en:"Ular Tangga",pub:"2–4 pemain • tangga, ular, soal & tantangan"},
+ ttt:{tag:"#ff3d9a",edge:"#9d174d",en:"Tic Tac Toe",pub:"2 pemain • jawab soal, lalu pasang X/O"},
+ c4:{tag:"#ef4444",edge:"#1e3a8a",en:"Empat Berderet",pub:"2 pemain • jatuhkan bidak, sejajarkan empat"},
+ memory:{tag:"#f5b400",edge:"#6d28d9",en:"Kartu Memori",pub:"2–6 pemain • cocokkan pasangan emoji"},
+ perang:{tag:"#f97316",edge:"#7c2d12",en:"Perang Artileri",pub:"2 pemain • bidik, tembak, hancurkan lawan"},
+ guess:{tag:"#8b5cf6",edge:"#4c1d95",en:"Tebak Angka",pub:"2–6 pemain • cari angka rahasia 1–100"}
+};
+const GAME_ART={
+ snake:()=>{let t="";const cs=["#bbf7d0","#fef9c3","#bfdbfe","#fecdd3"];for(let r=0;r<5;r++)for(let c=0;c<5;c++)t+=`<rect x="${c*40}" y="${r*40}" width="40" height="40" fill="${cs[(r*2+c)%4]}"/>`;
+  return `<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#fde68a"/>${t}
+  <g stroke="#92400e" stroke-width="5" stroke-linecap="round"><path d="M34 176L76 56"/><path d="M58 182L100 62"/><path d="M42 150L66 158M50 126L74 134M58 102L82 110M66 78L90 86"/></g>
+  <path d="M150 178C196 146 112 122 156 84S132 40 152 26" fill="none" stroke="#15803d" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="152" cy="24" r="12" fill="#16a34a"/><circle cx="148" cy="21" r="2.6" fill="#fff"/><circle cx="157" cy="21" r="2.6" fill="#fff"/>
+  <circle cx="112" cy="150" r="10" fill="#ef4444" stroke="#fff" stroke-width="3"/><circle cx="84" cy="40" r="10" fill="#3b82f6" stroke="#fff" stroke-width="3"/></svg>`},
+ ttt:()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#fff7ed"/><g stroke="#fb923c" stroke-width="7" stroke-linecap="round"><path d="M67 18V182M133 18V182M18 67H182M18 133H182"/></g>
+  <g stroke="#e0a100" stroke-width="12" stroke-linecap="round"><path d="M30 30L56 56M56 30L30 56"/><path d="M96 96L122 122M122 96L96 122"/><path d="M144 30L170 56M170 30L144 56"/></g>
+  <g fill="none" stroke="#ec4899" stroke-width="11"><circle cx="100" cy="43" r="15"/><circle cx="43" cy="100" r="15"/><circle cx="43" cy="157" r="15"/></g></svg>`,
+ c4:()=>{const col=["#ef4444","#facc15"];let t="";const grid=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,1,0,0,0],[0,0,0,1,0,0],[0,1,0,0,1,0]];
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++){const g=[".",".",".",".","."];const f=[["","","","","",""],["","","","","",""],["","","r","","",""],["","","y","r","",""],["","y","r","y","r",""]][r][c];t+=`<circle cx="${25+c*30}" cy="${30+r*35}" r="12.5" fill="${f==="r"?col[0]:f==="y"?col[1]:"#dbeafe"}" stroke="${f?"#fff":"#93c5fd"}" stroke-width="2.4"/>`}
+  return `<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#2563eb"/>${t}</svg>`},
+ memory:()=>{let t="";const f={0:"🐶",4:"🍎",8:"⭐"};for(let i=0;i<9;i++){const x=18+(i%3)*57,y=18+Math.floor(i/3)*57;
+   t+=f[i]?`<rect x="${x}" y="${y}" width="48" height="48" rx="10" fill="#fff"/><text x="${x+24}" y="${y+34}" font-size="28" text-anchor="middle">${f[i]}</text>`:`<rect x="${x}" y="${y}" width="48" height="48" rx="10" fill="#7c3aed"/><text x="${x+24}" y="${y+33}" font-size="24" font-weight="900" fill="#ddd6fe" text-anchor="middle">?</text>`}
+  return `<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#ede9fe"/>${t}</svg>`},
+ perang:()=>`<svg viewBox="0 0 200 200"><defs><linearGradient id="skp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs><rect width="200" height="200" fill="url(#skp)"/>
+  <circle cx="160" cy="36" r="16" fill="#fef08a"/><path d="M0 150Q50 108 96 150T200 142V200H0Z" fill="#65a30d"/><path d="M0 170Q60 140 110 172T200 168V200H0Z" fill="#78350f"/>
+  <path d="M40 128Q100 20 160 126" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>
+  <text x="40" y="132" font-size="30" text-anchor="middle">🐸</text><text x="160" y="130" font-size="30" text-anchor="middle">🐸</text><text x="166" y="104" font-size="30" text-anchor="middle">💥</text></svg>`,
+ guess:()=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#f5f3ff"/><text x="100" y="104" font-size="104" font-weight="900" fill="#8b5cf6" text-anchor="middle">?</text>
+  <g font-weight="900" font-size="22" text-anchor="middle"><rect x="14" y="138" width="50" height="42" rx="12" fill="#ddd6fe"/><text x="39" y="166" fill="#5b21b6">42</text><rect x="75" y="138" width="50" height="42" rx="12" fill="#c4b5fd"/><text x="100" y="166" fill="#5b21b6">58</text><rect x="136" y="138" width="50" height="42" rx="12" fill="#a78bfa"/><text x="161" y="166" fill="#fff">73</text></g>
+  <text x="30" y="40" font-size="22">🔼</text><text x="170" y="40" font-size="22" text-anchor="end">🔽</text></svg>`
+};
+const DICE_ROT={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+let diceVal=[5,3],diceSpin=[0,0];
+function buildCube(el,seed){
+ const faces={1:"front",6:"back",3:"right",4:"left",2:"top",5:"bottom"};
+ el.innerHTML=Object.entries(faces).map(([v,f])=>`<div class="face ${f}">${Array.from({length:9},(_,i)=>`<i class="${PIPS[v].includes(i)?"p":""}"></i>`).join("")}</div>`).join("");
+ setCube(el,seed,0);
+}
+function setCube(el,v,spins){const [x,y]=DICE_ROT[v];el.style.transform=`rotateX(${x-spins*360}deg) rotateY(${y+spins*360}deg)`}
+function rollHero(){
+ const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+ diceSpin=[diceSpin[0]+2+Math.floor(Math.random()*2),diceSpin[1]+2+Math.floor(Math.random()*2)];
+ const sc=document.querySelector(".dice-pair");sc.classList.remove("toss");void sc.offsetWidth;sc.classList.add("toss");
+ const c1=$("cube1"),c2=$("cube2");c1.classList.add("rolling");c2.classList.add("rolling");
+ setCube(c1,a,diceSpin[0]);setCube(c2,b,diceSpin[1]);
+ try{SFX.play("roll")}catch(e){}
+ const msg=a+b===12?"🎉 Dobel enam! Luar biasa!":a===b?`✨ Kembar ${a}! Jalan lagi!`:a+b>=9?`🔥 Total ${a+b} — mantap!`:`🎲 Total ${a+b}. Coba lagi!`;
+ $("rollResult").textContent="Melempar…";
+ setTimeout(()=>{$("rollResult").textContent=msg;try{SFX.play(a===b?"win":"ding")}catch(e){}},1150);
+}
+function markGame(){const v=$("gameselect")?.value;document.querySelectorAll(".gcard").forEach(c=>{const on=c.dataset.g===v;c.classList.toggle("on",on);const b=c.querySelector(".pick");if(b)b.textContent=on?"✓ Dipilih":"Pilih game"})}
+function paintGames(){
+ $("gamesList").innerHTML=GAMES.map(g=>{const L=GAME_LOOK[g.id]||{};return `<article class="gcard" data-g="${g.id}" style="--tag:${L.tag};--edge:${L.edge}" tabindex="0">
+  <span class="gtag">${g.name}</span>
+  <div class="iso"><div class="iso-board">${GAME_ART[g.id]?GAME_ART[g.id]():""}</div></div>
+  <p class="gdesc">${secretOn?g.desc:(L.pub||g.desc)}</p>
+  <button type="button" class="pick">Pilih game</button></article>`}).join("");
+ document.querySelectorAll(".gcard").forEach(c=>{
+  const pick=()=>{$("gameselect").value=c.dataset.g;$("gameselect").onchange();try{SFX.play("click")}catch(e){}
+   const m=$("mulai");if(m)m.scrollIntoView({behavior:"smooth",block:"start"})};
+  c.onclick=pick;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+ });
+ $("gameDots").innerHTML=GAMES.map((g,i)=>`<button type="button" class="dot" data-i="${i}" aria-label="${g.name}"></button>`).join("");
+ $("gameDots").querySelectorAll(".dot").forEach(d=>d.onclick=()=>{const c=document.querySelectorAll(".gcard")[+d.dataset.i];c&&c.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})});
+ markGame();syncDots();
+}
+function syncDots(){
+ const tr=$("gamesList"),cards=[...tr.children];if(!cards.length)return;
+ const mid=tr.scrollLeft+tr.clientWidth/2;let best=0,bd=1e9;
+ cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
+ document.querySelectorAll("#gameDots .dot").forEach((d,i)=>d.classList.toggle("on",i===best));
+}
+function initLanding(){
+ const tr=$("gamesList"),step=()=>(tr.firstElementChild?.offsetWidth||260)+16;
+ $("carPrev").onclick=()=>tr.scrollBy({left:-step(),behavior:"smooth"});
+ $("carNext").onclick=()=>tr.scrollBy({left:step(),behavior:"smooth"});
+ tr.addEventListener("scroll",()=>requestAnimationFrame(syncDots),{passive:true});
+ // geser dengan mouse (desktop)
+ let down=false,sx=0,sl=0,moved=false;
+ tr.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down=true;moved=false;sx=e.clientX;sl=tr.scrollLeft});
+ window.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;tr.classList.add("drag")}tr.scrollLeft=sl-dx});
+ window.addEventListener("pointerup",()=>{down=false;tr.classList.remove("drag")});
+ tr.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ buildCube($("cube1"),diceVal[0]);buildCube($("cube2"),diceVal[1]);
+ $("rollHero").onclick=rollHero;
+ document.querySelectorAll(".dice-pair .cube").forEach(c=>c.onclick=rollHero);
+ document.querySelectorAll(".navlinks a").forEach(a=>a.onclick=e=>{const id=a.getAttribute("href").slice(1),t=document.getElementById(id);if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".navlinks a").forEach(x=>x.classList.toggle("on",x===a))}});
+ paintMascot();
+}
+function paintMascot(){const m=$("mascotFace");if(m)m.textContent=selectedChar}
+
 // Mode 21+ disamarkan: tersembunyi sampai ikon dadu di pojok kiri atas diketuk 5 kali (ketuk 5 kali lagi untuk menyembunyikan).
 let secretOn=false,secretRoom=false;   // tidak disimpan: tiap kunjungan mulai dalam keadaan tersembunyi
 const PUBLIC_DESC={c4:"2 pemain • jatuhkan bidak, sejajarkan empat",memory:"2–6 pemain • cocokkan pasangan emoji",perang:"2 pemain • bergiliran • bidik, tembak, hancurkan lawan",guess:"2–6 pemain • cari angka rahasia 1–100"};
-function paintGames(){$("gamesList").innerHTML=GAMES.map(g=>`<article><div class="gameicon">${g.icon}</div><h2>${g.name}</h2><p>${secretOn?g.desc:(PUBLIC_DESC[g.id]||g.desc)}</p></article>`).join("")}
 function applySecret(){
  document.body.classList.toggle("adult-ok",secretOn);
  const bi=document.querySelector(".brandicon");if(bi)bi.textContent=(room?secretRoom:secretOn)?"🌹":"🎲";
@@ -321,7 +413,7 @@ applySecret();
 $("themeselect").onchange=()=>applyTheme($("themeselect").value);
 function syncBotCount(){const g=GAME_BY[$("gameselect").value]||GAMES[0],sel=$("botcount"),cur=Math.min(+sel.value||1,g.max-1);
  sel.innerHTML=Array.from({length:g.max-1},(_,i)=>`<option value="${i+1}">🤖 ${i+1} bot</option>`).join("");sel.value=String(cur);sel.disabled=g.max<=2}
-$("gameselect").onchange=syncBotCount;
+$("gameselect").onchange=()=>{syncBotCount();markGame()};
 
 $("pairmode").onchange=()=>{if($("pairmode").checked){$("adultmode").checked=true;if($("themeselect").value==="cerah"){$("themeselect").value="sensual";applyTheme("sensual");}}};
 // ===== Layout papan: dibuat host saat game dimulai, disimpan di state (sama untuk semua pemain) =====
@@ -384,6 +476,25 @@ async function saveSettings(){
  gameType=game;adult=adultOn;draft=null;
  render();return true;
 }
+const GAME_HOW={
+ snake:["Lempar dadu dan maju sebanyak angka yang keluar.","Tangga membawamu naik, ular menurunkanmu.","Kotak soal & tantangan: jawab atau lakukan untuk lanjut.","Yang pertama sampai kotak 100 menang."],
+ ttt:["Jawab soal dengan benar dulu sebelum memasang tanda.","Setiap pemain hanya punya 3 tanda; yang tertua hilang.","Sejajarkan tiga tanda untuk menang."],
+ c4:["Jatuhkan bidak ke kolom pilihanmu secara bergiliran.","Sejajarkan empat bidak: mendatar, menurun, atau diagonal."],
+ memory:["Buka dua kartu per giliran dan cocokkan pasangannya.","Pasangan cocok = poin dan giliran lanjut.","Skor tertinggi di akhir ronde menang."],
+ perang:["Ketuk atau geser medan untuk membidik, atur angin.","Pilih senjata: Bom, Pantul, atau Mega (sekali pakai).","Tiap giliran 30 detik; habiskan HP lawan."],
+ guess:["Tebak angka rahasia 1–100 secara bergiliran.","Petunjuk lebih besar/kecil mempersempit rentang.","Jangan jadi yang membuka jalan bagi lawan!"]
+};
+function lobbyInfo(G,d,readyCount){
+ const rp=players.length?Math.round(readyCount/players.length*100):0,L=GAME_LOOK[G.id]||{};
+ const desc=(secretRoom||d.adult)?G.desc:(L.pub||G.desc);
+ return `<aside class="info-card" style="--tag:${L.tag||"#6366f1"}">
+  <div class="info-top"><div class="info-icon">${G.icon}</div><div><h3>${G.name}</h3><p>${escapeHtml(desc)}</p></div></div>
+  <div class="chips"><span>👥 ${players.length}/${G.max} pemain</span>${solo?`<span>🤖 ${(BOT_LEVELS[d.botLv||"normal"]||BOT_LEVELS.normal).label}</span>`:""}<span>${host?"👑 Kamu host":"🙋 Pemain"}</span></div>
+  <div class="how"><b>Cara main</b><ol>${(GAME_HOW[G.id]||[]).map(x=>`<li>${x}</li>`).join("")}</ol></div>
+  <div class="ready-meter"><div class="bar"><i style="width:${rp}%"></i></div><small><b>${readyCount}/${players.length}</b> pemain siap</small></div>
+  <p class="hint">${host?"Anda host — mulai saat pemain siap.":"Menunggu host memulai game."}</p>
+ </aside>`;
+}
 function renderLobby(){
  const prevNick=$("lobbyNick")?.value;
  const ready=!!state.ready?.[me.id],readyCount=players.filter(p=>state.ready?.[p.id]).length;
@@ -417,8 +528,8 @@ function renderLobby(){
   <div class="character-tools"><input id="lobbyCharSearch" placeholder="Cari emoji / karakter…"><button id="lobbyRandom" class="secondary" type="button">🎲 Acak</button></div>
   <div id="lobbyCharacterPicker" class="character-grid"></div>
   <div class="row lobby-buttons"><button id="saveProfile" type="button">💾 Simpan profil</button><button id="readyToggle" type="button" class="${ready?"ready-on":"secondary"}">${ready?"✅ Saya siap":"🙋 Tandai siap"}</button></div>
- </div></div>
- <div class="waiting"><p>${host?"Anda host — mulai saat pemain siap.":"Menunggu host memulai game."}</p><p><b>${readyCount}/${players.length}</b> pemain siap</p></div>`;
+ </div>
+ ${lobbyInfo(G,d,readyCount)}</div>`;
  if(host){
   $("setGame").onchange=()=>{collectDraft();render();};
   $("setTheme").onchange=()=>{collectDraft();applyTheme(draft.theme);};
@@ -1508,5 +1619,5 @@ async function botPerang(who){
 
 // ===== Start-up =====
 $("botlevel").innerHTML=Object.entries(BOT_LEVELS).map(([k,v])=>`<option value="${k}" ${k==="normal"?"selected":""}>${v.label}</option>`).join("");
-syncBotCount();
+syncBotCount();initLanding();
 if(new URLSearchParams(location.search).get("room"))$("roomcode").value=new URLSearchParams(location.search).get("room");
